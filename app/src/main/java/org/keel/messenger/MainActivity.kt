@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,6 +36,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -137,10 +137,10 @@ private data class SpacePreview(
 )
 
 private val demoConversations = listOf(
-    Conversation("nadia", "Nadia Rahman", "@nadia.r", "The final layout feels much calmer now.", "9:41", "NR", Color(0xFFE9DCCB), 2, pinned = true, verified = true),
-    Conversation("studio", "Studio North", "3 members", "You: Sent the reference board.", "Yesterday", "SN", Color(0xFFDCE6DD), group = true, pinned = true, verified = true),
+    Conversation("nadia", "Nadia Rahman", "@nadia.r", "The final layout feels much calmer now.", "9:41", "NR", Color(0xFFE9DCCB), 2, pinned = true),
+    Conversation("studio", "Studio North", "3 members", "You: Sent the reference board.", "Yesterday", "SN", Color(0xFFDCE6DD), group = true, pinned = true),
     Conversation("imran", "Imran Hossain", "@imran.h", "Voice note · 0:18", "Mon", "IH", Color(0xFFE8DCEB)),
-    Conversation("field", "Field Notes", "5 members", "Maliha: Added two new sources.", "Sun", "FN", Color(0xFFE9E4D1), group = true, verified = true),
+    Conversation("field", "Field Notes", "5 members", "Maliha: Added two new sources.", "Sun", "FN", Color(0xFFE9E4D1), group = true),
     Conversation("sami", "Sami Ahmed", "@sami.a", "That works. Thank you!", "Sat", "SA", Color(0xFFDDE4EB))
 )
 
@@ -195,7 +195,7 @@ private fun KeelRoot() {
     Surface(modifier = Modifier.fillMaxSize(), color = CanvasBg) {
         Scaffold(
             containerColor = CanvasBg,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            contentWindowInsets = WindowInsets.safeDrawing,
             bottomBar = {
                 if (activeConversation == null) {
                     NavigationBar(
@@ -311,17 +311,30 @@ private fun KeelRoot() {
 }
 
 @Composable
+private fun KeelMark() {
+    Canvas(modifier = Modifier.size(19.dp)) {
+        val w = size.width
+        val h = size.height
+        val ink = Color(0xFFF7F4EC)
+        val sw = w * 0.12f
+        drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.14f), androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.86f), sw, cap = StrokeCap.Square)
+        drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.16f), sw, cap = StrokeCap.Square)
+        drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.84f), sw, cap = StrokeCap.Square)
+    }
+}
+
+@Composable
 private fun KeelWordmark() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Box(
-            modifier = Modifier.size(31.dp).clip(RoundedCornerShape(10.dp)).background(ForestDeep),
+            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(ForestDeep),
             contentAlignment = Alignment.Center
         ) {
-            Text("k", color = Color(0xFFF7F4EC), fontFamily = FontFamily.Serif, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            KeelMark()
         }
         Text("KEEL", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 2.8.sp)
         Surface(color = Sand, shape = RoundedCornerShape(20.dp)) {
-            Text("PREVIEW", color = Color(0xFF795638), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp))
+            Text("PREVIEW", color = Color(0xFF795638), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
         }
     }
 }
@@ -329,10 +342,10 @@ private fun KeelWordmark() {
 @Composable
 private fun PageHeading(eyebrow: String, title: String, detail: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(eyebrow.uppercase(), color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.45.sp)
-        Text(title, color = Ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.9).sp, lineHeight = 35.sp)
+        Text(eyebrow.uppercase(), color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.35.sp)
+        Text(title, color = Ink, fontFamily = FontFamily.Serif, fontSize = 31.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.45).sp, lineHeight = 37.sp)
         if (detail != null) {
-            Text(detail, color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+            Text(detail, color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
         }
     }
 }
@@ -345,7 +358,7 @@ private fun PreviewNotice() {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(Clay))
-        Text("PREVIEW BUILD  ·  NETWORK FEATURES NOT CONNECTED", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
+        Text("PREVIEW BUILD  ·  NETWORK FEATURES NOT CONNECTED", color = Color(0xFF625F54), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.55.sp)
     }
 }
 
@@ -390,10 +403,10 @@ private fun InboxScreen(
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text("YOUR PRIVATE NETWORK", color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("Conversations", color = Ink, fontSize = 29.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.8).sp, modifier = Modifier.weight(1f))
+                Text("Conversations", color = Ink, fontFamily = FontFamily.Serif, fontSize = 31.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.35).sp, modifier = Modifier.weight(1f))
                 Text("05 PEOPLE", color = Muted, fontSize = 9.sp, letterSpacing = 0.8.sp, modifier = Modifier.padding(bottom = 6.dp))
             }
-            Text("A quieter place for the people who matter.", color = Muted, fontSize = 12.sp)
+            Text("A quieter place for the people who matter.", color = Muted, fontSize = 13.sp)
         }
 
         if (searchVisible) {
@@ -429,12 +442,29 @@ private fun InboxScreen(
                 Spacer(Modifier.weight(1f))
                 Text("LOCAL PREVIEW", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(17.dp), modifier = Modifier.fillMaxWidth()) {
-                CircleContact("You", "ME", Sand, true)
-                CircleContact("Nadia", "NR", Color(0xFFE9DCCB), false)
-                CircleContact("Studio", "SN", Color(0xFFDCE6DD), false)
-                CircleContact("Imran", "IH", Color(0xFFE8DCEB), false)
-                CircleContact("Field", "FN", Color(0xFFE9E4D1), false)
+            Box(modifier = Modifier.fillMaxWidth().height(77.dp)) {
+                Canvas(modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    val centerY = 24.dp.toPx()
+                    val edge = 26.dp.toPx()
+                    drawLine(
+                        color = Sage.copy(alpha = 0.9f),
+                        start = androidx.compose.ui.geometry.Offset(edge, centerY),
+                        end = androidx.compose.ui.geometry.Offset(size.width - edge, centerY),
+                        strokeWidth = 1.4.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    CircleContact("You", "ME", Sand, true, null)
+                    CircleContact("Nadia", "NR", Color(0xFFE9DCCB), false) { onConversationClick(demoConversations[0]) }
+                    CircleContact("Studio", "SN", Color(0xFFDCE6DD), false) { onConversationClick(demoConversations[1]) }
+                    CircleContact("Imran", "IH", Color(0xFFE8DCEB), false) { onConversationClick(demoConversations[2]) }
+                    CircleContact("Field", "FN", Color(0xFFE9E4D1), false) { onConversationClick(demoConversations[3]) }
+                }
             }
         }
 
@@ -489,7 +519,6 @@ private fun InboxScreen(
                     Text("Privacy, made visible.", color = Color(0xFFF7F4EC), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text("A clear view of devices, sessions and key trust.", color = Color(0xFFCAD6CD), fontSize = 10.sp, lineHeight = 14.sp)
                 }
-                KeelIcon("chevron", Color(0xFFDCE9DF), 17.dp)
             }
         }
         PreviewNotice()
@@ -497,14 +526,25 @@ private fun InboxScreen(
 }
 
 @Composable
-private fun CircleContact(name: String, initials: String, tint: Color, own: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.width(52.dp)) {
+private fun CircleContact(
+    name: String,
+    initials: String,
+    tint: Color,
+    own: Boolean,
+    onClick: (() -> Unit)? = null
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        modifier = Modifier.width(52.dp).clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
+    ) {
         Box(modifier = Modifier.size(48.dp).border(1.5.dp, if (own) Line else Sage, CircleShape).padding(3.dp)) {
             Box(modifier = Modifier.fillMaxSize().clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
                 Text(if (own) "+" else initials, color = Ink, fontSize = if (own) 23.sp else 10.sp, fontWeight = FontWeight.SemiBold)
             }
         }
-        Text(name, color = Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -519,7 +559,7 @@ private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
         Text(
             label,
             color = if (selected) Color.White else Muted,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
         )
@@ -529,7 +569,7 @@ private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun HeaderAction(name: String, description: String, onClick: () -> Unit, selected: Boolean = false) {
     Surface(
-        modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = description, onClick = onClick),
+        modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = description, onClick = onClick),
         color = if (selected) ForestDeep else SurfaceWhite,
         shape = CircleShape,
         border = if (selected) null else androidx.compose.foundation.BorderStroke(0.8.dp, Line)
@@ -570,19 +610,19 @@ private fun ConversationRow(conversation: Conversation, onClick: () -> Unit) {
         Avatar(conversation.initials, conversation.tint, 48.dp, conversation.verified)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(conversation.name, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(conversation.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (conversation.pinned) KeelIcon("pin", Muted, 11.dp)
             }
-            Text(conversation.preview, color = if (conversation.unread > 0) Ink else Muted, fontSize = 10.sp, fontWeight = if (conversation.unread > 0) FontWeight.Medium else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(conversation.preview, color = if (conversation.unread > 0) Ink else Muted, fontSize = 12.sp, fontWeight = if (conversation.unread > 0) FontWeight.Medium else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(conversation.time, color = Muted, fontSize = 8.sp)
+            Text(conversation.time, color = Muted, fontSize = 10.sp)
             if (conversation.unread > 0) {
                 Box(modifier = Modifier.clip(CircleShape).background(Forest).padding(horizontal = 6.dp, vertical = 3.dp)) {
                     Text(conversation.unread.toString(), color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                 }
             } else if (conversation.group) {
-                Text("GROUP", color = Muted, fontSize = 7.sp, letterSpacing = 0.7.sp)
+                Text("GROUP", color = Muted, fontSize = 9.sp, letterSpacing = 0.7.sp)
             }
         }
     }
@@ -793,8 +833,6 @@ private fun VaultScreen() {
 @Composable
 private fun AccountScreen(onFeature: (String) -> Unit) {
     val context = LocalContext.current
-    var selectedMethod by remember { mutableStateOf("Username") }
-    var accountInput by remember { mutableStateOf("") }
     var deviceId by remember { mutableStateOf("Preparing local identity…") }
     var identityKeyStatus by remember { mutableStateOf("Checking Android Keystore…") }
     var signingKeyStatus by remember { mutableStateOf("Checking Android Keystore…") }
@@ -825,38 +863,32 @@ private fun AccountScreen(onFeature: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         KeelWordmark()
-        PageHeading("Identity & control", "Your account", "An account should belong to you—not to a phone number alone.")
-        Surface(color = SurfaceWhite, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(0.8.dp, Line), modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("SIGN IN WITH", color = Forest, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Username", "Phone number").forEach { method ->
-                        FilterPill(method, selected = selectedMethod == method) { selectedMethod = method }
+        PageHeading("Identity & control", "Your KEEL identity", "Your account, devices and privacy controls belong in one clear place.")
+
+        Surface(color = ForestDeep, shape = RoundedCornerShape(19.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("ACCOUNT STATUS", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                    Spacer(Modifier.weight(1f))
+                    Surface(color = Color(0xFF365C49), shape = CircleShape) {
+                        Text("NOT CONNECTED", color = Color(0xFFF7F4EC), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
                     }
                 }
-                OutlinedTextField(
-                    value = accountInput,
-                    onValueChange = { accountInput = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text(if (selectedMethod == "Username") "Username" else "Phone number") },
-                    placeholder = { Text(if (selectedMethod == "Username") "your.handle" else "+880 1XXXXXXXXX") },
-                    shape = RoundedCornerShape(11.dp),
-                    colors = TextFieldDefaults.colors(focusedContainerColor = CanvasBg, unfocusedContainerColor = CanvasBg, focusedIndicatorColor = Forest, unfocusedIndicatorColor = Line)
-                )
+                Text("A private identity. Not just a number.", color = Color(0xFFF7F4EC), fontFamily = FontFamily.Serif, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
+                Text("Username and phone sign-in will be available through the real account flow. This preview does not create or register an account.", color = Color(0xFFCAD6CD), fontSize = 12.sp, lineHeight = 18.sp)
                 Button(
-                    onClick = { onFeature("Real account registration and sign-in are intentionally not connected in this preview. The production flow will use verified credentials and device-bound keys.") },
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
-                    shape = RoundedCornerShape(11.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ForestDeep)
+                    onClick = { onFeature("Account creation and sign-in are not connected in this preview. Your details have not been sent or registered.") },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF7F4EC), contentColor = ForestDeep)
                 ) {
-                    Text("CONTINUE · PREVIEW ONLY", fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                    Text("EXPLORE ACCOUNT SETUP", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.55.sp)
                 }
-                Text("This form does not send or register your details.", color = Muted, fontSize = 9.sp)
             }
         }
+
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("SECURITY & PRIVACY", color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+            Text("SECURITY & PRIVACY", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp)
             SettingsRow("shield", "Security center", "Device trust and key verification") {
                 onFeature("The Security Center will show verified devices, key changes, sessions and security events. Those account-backed records are not connected yet.")
             }
@@ -870,19 +902,37 @@ private fun AccountScreen(onFeature: (String) -> Unit) {
                 onFeature("Privacy preferences will be account-backed and enforceable. This screen is a design preview.")
             }
         }
-        Surface(color = SurfaceWhite, shape = RoundedCornerShape(15.dp), border = androidx.compose.foundation.BorderStroke(0.8.dp, Line), modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("THIS DEVICE", color = Forest, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+
+        Surface(color = SurfaceWhite, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(0.8.dp, Line), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KeelMarkInBadge()
+                    Text("THIS DEVICE", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
+                }
                 InfoLine("Local device ID", if (deviceId.length > 12) deviceId.take(8) + "…" + deviceId.takeLast(4) else deviceId)
-                InfoLine("Account identity key", identityKeyStatus)
+                InfoLine("Device identity key", identityKeyStatus)
                 InfoLine("Device signing key", signingKeyStatus)
                 InfoLine("Server registration", "Not connected")
                 if (deviceIdentityError != null) {
-                    Text(deviceIdentityError!!, color = Clay, fontSize = 9.sp, lineHeight = 14.sp)
+                    Text(deviceIdentityError!!, color = Clay, fontSize = 11.sp, lineHeight = 16.sp)
                 }
             }
         }
         PreviewNotice()
+    }
+}
+
+@Composable
+private fun KeelMarkInBadge() {
+    Box(modifier = Modifier.size(31.dp).clip(RoundedCornerShape(9.dp)).background(ForestSoft), contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.size(17.dp)) {
+            val w = size.width
+            val h = size.height
+            val sw = w * 0.12f
+            drawLine(Forest, androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.14f), androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.86f), sw)
+            drawLine(Forest, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.16f), sw)
+            drawLine(Forest, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.84f), sw)
+        }
     }
 }
 
@@ -899,8 +949,8 @@ private fun SettingsRow(icon: String, title: String, subtitle: String, onClick: 
                 KeelIcon(icon, Forest, 18.dp)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Text(subtitle, color = Muted, fontSize = 9.sp)
+                Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = Muted, fontSize = 12.sp)
             }
             KeelIcon("chevron", Muted, 16.dp)
         }
@@ -911,8 +961,8 @@ private fun SettingsRow(icon: String, title: String, subtitle: String, onClick: 
 private fun InfoLine(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            Text(label, color = Muted, fontSize = 9.sp, modifier = Modifier.weight(0.8f))
-            Text(value, color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1.2f))
+            Text(label, color = Muted, fontSize = 11.sp, modifier = Modifier.weight(0.8f))
+            Text(value, color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1.2f))
         }
         HorizontalDivider(color = Line, thickness = 0.65.dp)
     }
@@ -934,9 +984,14 @@ private fun ChatPreviewScreen(
     var draft by remember(conversation.id) { mutableStateOf("") }
     var showAttachNotice by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    val messageScrollState = rememberScrollState()
+
+    LaunchedEffect(messages.size) {
+        messageScrollState.animateScrollTo(messageScrollState.maxValue)
+    }
 
     Column(
-        modifier = Modifier.fillMaxSize().background(ChatCanvas).imePadding().navigationBarsPadding()
+        modifier = Modifier.fillMaxSize().background(ChatCanvas).imePadding()
     ) {
         Surface(color = SurfaceWhite, shadowElevation = 1.dp) {
             Row(
@@ -947,8 +1002,8 @@ private fun ChatPreviewScreen(
                 HeaderAction("back", "Back to chats", onBack)
                 Avatar(conversation.initials, conversation.tint, 39.dp, conversation.verified)
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(conversation.name, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Text(if (conversation.group) conversation.handle + " · SAMPLE GROUP" else conversation.handle + " · SAMPLE CONTACT", color = Muted, fontSize = 8.sp, letterSpacing = 0.2.sp)
+                    Text(conversation.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(if (conversation.group) conversation.handle + " · SAMPLE GROUP" else conversation.handle + " · SAMPLE CONTACT", color = Muted, fontSize = 10.sp, letterSpacing = 0.2.sp)
                 }
                 HeaderAction("phone", "Voice call preview", onClick = {
                     onFeature("Voice and video calls are not connected in this build.")
@@ -970,7 +1025,7 @@ private fun ChatPreviewScreen(
         }
 
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(messageScrollState).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("TODAY", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -1027,33 +1082,55 @@ private fun ChatPreviewScreen(
     }
 
     if (showAttachNotice) {
-        AlertDialog(
+        ModalBottomSheet(
             onDismissRequest = { showAttachNotice = false },
             containerColor = SurfaceWhite,
-            title = { Text("Share something", color = Ink, fontWeight = FontWeight.SemiBold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                    AttachmentOption("photo", "Photos & videos")
-                    AttachmentOption("document", "Document")
-                    AttachmentOption("camera", "Camera")
-                    AttachmentOption("location", "Location")
-                    Text("The attachment interface is a preview. Files are not uploaded or shared.", color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+            contentColor = Ink,
+            scrimColor = Ink.copy(alpha = 0.48f)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 26.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Text("Share something", color = Ink, fontFamily = FontFamily.Serif, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                Text("Choose what you want to add to this conversation.", color = Muted, fontSize = 13.sp, lineHeight = 18.sp)
+                AttachmentOption("camera", "Photos & videos") {
+                    showAttachNotice = false
+                    onFeature("Photo and video sharing will use the encrypted media pipeline. It is not connected in this preview.")
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showAttachNotice = false }) { Text("Close", color = Forest) }
+                AttachmentOption("document", "Document") {
+                    showAttachNotice = false
+                    onFeature("Document upload and long-term archive are not connected yet. The encrypted Cloud Archive is planned for Milestone 09.")
+                }
+                AttachmentOption("camera", "Camera") {
+                    showAttachNotice = false
+                    onFeature("Camera capture and secure media sending are not connected in this preview.")
+                }
+                AttachmentOption("location", "Location") {
+                    showAttachNotice = false
+                    onFeature("Location sharing is not connected in this preview.")
+                }
+                Text("Preview only · nothing is uploaded or shared.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
             }
-        )
+        }
     }
 }
 
 @Composable
-private fun AttachmentOption(icon: String, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(modifier = Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(ForestSoft), contentAlignment = Alignment.Center) {
-            KeelIcon(icon, Forest, 17.dp)
+private fun AttachmentOption(icon: String, label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+            .clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = label, onClick = onClick)
+            .padding(horizontal = 7.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(ForestSoft), contentAlignment = Alignment.Center) {
+            KeelIcon(icon, Forest, 19.dp)
         }
-        Text(label, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.weight(1f))
+        KeelIcon("chevron", Muted, 16.dp)
     }
 }
 
@@ -1075,12 +1152,12 @@ private fun MessageBubble(message: PreviewMessage) {
             modifier = Modifier.fillMaxWidth(0.84f)
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(message.body, color = Ink, fontSize = 12.sp, lineHeight = 18.sp)
+                Text(message.body, color = Ink, fontSize = 14.sp, lineHeight = 21.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                    Text(message.time, color = Muted, fontSize = 8.sp)
+                    Text(message.time, color = Muted, fontSize = 10.sp)
                     if (message.outgoing) {
-                        Spacer(Modifier.width(4.dp))
-                        Text("✓", color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(6.dp))
+                        Text("LOCAL", color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.45.sp)
                     }
                 }
             }
