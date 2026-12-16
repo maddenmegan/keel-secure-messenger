@@ -1111,9 +1111,9 @@ internal fun maskKeelPhone(value: String): String {
     val trimmed = value.trim()
     if (trimmed.isBlank()) return "Not linked"
     if (!isValidKeelPhone(trimmed)) return "Invalid preview number"
-    val visibleDigits = trimmed.takeLast(4)
-    val hiddenCount = (trimmed.length - visibleDigits.length - 1).coerceAtLeast(6)
-    return "+" + "•".repeat(hiddenCount) + visibleDigits
+    val digits = trimmed.filter { it.isDigit() }
+    val hiddenCount = (digits.length - 4).coerceAtLeast(0)
+    return "+" + "•".repeat(hiddenCount) + digits.takeLast(4)
 }
 
 @Composable
