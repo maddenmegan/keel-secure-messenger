@@ -152,7 +152,7 @@ public final class AccountRootEd25519Test {
     }
 
     @Test
-    public void bootstrapPayloadMatchesBackendWireContract() {
+    public void bootstrapPayloadMatchesBackendWireContract() throws Exception {
         byte[] deviceKey = generateP256PublicKeyDer();
         byte[] rootKey = new byte[32];
         String expected = "KEEL-DEVICE-BOOTSTRAP-V2\nuser.name-1\ndevice_123\n"
