@@ -113,14 +113,16 @@ public final class AccountRootEd25519 {
         }
         byte[] publicCopy = rootPublicKey.clone();
         byte[] signatureCopy = signature.clone();
-        byte[] payload = RecoveryEnvelopeUploadPayload.buildV1(accountId, envelope);
+        byte[] payload = null;
         Ed25519Signer verifier = new Ed25519Signer();
         try {
+            payload = RecoveryEnvelopeUploadPayload.buildV1(accountId, envelope);
             Ed25519PublicKeyParameters publicKey = new Ed25519PublicKeyParameters(publicCopy, 0);
             verifier.init(false, publicKey);
             verifier.update(payload, 0, payload.length);
             return verifier.verifySignature(signatureCopy);
-        } catch (IllegalArgumentException malformedPublicKey) {
+        } catch (IllegalArgumentException malformedInput) {
+            // Malformed identifiers/envelopes/keys are invalid proofs, not app-level exceptions.
             return false;
         } finally {
             verifier.reset();
@@ -149,15 +151,17 @@ public final class AccountRootEd25519 {
         }
         byte[] publicCopy = rootPublicKey.clone();
         byte[] signatureCopy = signature.clone();
-        byte[] payload = RootRecoveryPayload.buildEnrollmentV2(
-                accountId, challengeId, deviceId, deviceSigningPublicKeyDer, challengeBytes);
+        byte[] payload = null;
         Ed25519Signer verifier = new Ed25519Signer();
         try {
+            payload = RootRecoveryPayload.buildEnrollmentV2(
+                    accountId, challengeId, deviceId, deviceSigningPublicKeyDer, challengeBytes);
             Ed25519PublicKeyParameters publicKey = new Ed25519PublicKeyParameters(publicCopy, 0);
             verifier.init(false, publicKey);
             verifier.update(payload, 0, payload.length);
             return verifier.verifySignature(signatureCopy);
-        } catch (IllegalArgumentException malformedPublicKey) {
+        } catch (IllegalArgumentException malformedInput) {
+            // Malformed identifiers, device keys or challenges must fail closed.
             return false;
         } finally {
             verifier.reset();

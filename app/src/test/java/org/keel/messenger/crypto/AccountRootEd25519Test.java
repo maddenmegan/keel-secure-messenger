@@ -59,12 +59,18 @@ public final class AccountRootEd25519Test {
                 publicKey, signature, "acct_alpha", "challenge_alpha", "device_beta", deviceKey, challenge));
         byte[] changedDeviceKey = deviceKey.clone();
         changedDeviceKey[0] ^= 1;
-        assertFalse(AccountRootEd25519.verifyRecoveryEnrollmentV2(
-                publicKey, signature, "acct_alpha", "challenge_alpha", "device_alpha", changedDeviceKey, challenge));
+        assertFalse("malformed device SPKI must be rejected without throwing",
+                AccountRootEd25519.verifyRecoveryEnrollmentV2(
+                        publicKey, signature, "acct_alpha", "challenge_alpha", "device_alpha",
+                        changedDeviceKey, challenge));
         byte[] changedChallenge = challenge.clone();
         changedChallenge[0] ^= 1;
         assertFalse(AccountRootEd25519.verifyRecoveryEnrollmentV2(
                 publicKey, signature, "acct_alpha", "challenge_alpha", "device_alpha", deviceKey, changedChallenge));
+        assertFalse("invalid challenge length must be rejected without throwing",
+                AccountRootEd25519.verifyRecoveryEnrollmentV2(
+                        publicKey, signature, "acct_alpha", "challenge_alpha", "device_alpha",
+                        deviceKey, new byte[31]));
         AccountRootEd25519.clear(seed);
     }
 
@@ -95,6 +101,9 @@ public final class AccountRootEd25519Test {
         byte[] signature = AccountRootEd25519.signRecoveryEnvelopeUploadV1(seed, "acct_alpha", envelope);
         assertTrue(AccountRootEd25519.verifyRecoveryEnvelopeUploadV1(publicKey, signature, "acct_alpha", envelope));
         assertFalse(AccountRootEd25519.verifyRecoveryEnvelopeUploadV1(publicKey, signature, "acct_beta", envelope));
+        assertFalse("malformed account id must be rejected without throwing",
+                AccountRootEd25519.verifyRecoveryEnvelopeUploadV1(
+                        publicKey, signature, "acct_alpha\\nattacker", envelope));
         RecoveryEnvelopeCrypto.Envelope changedVersion = new RecoveryEnvelopeCrypto.Envelope(8, salt, nonce, ciphertext);
         assertFalse(AccountRootEd25519.verifyRecoveryEnvelopeUploadV1(publicKey, signature, "acct_alpha", changedVersion));
         byte[] changedCiphertext = ciphertext.clone();
