@@ -6,8 +6,6 @@ import static org.junit.Assert.assertTrue;
 
 import java.security.SecureRandom;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyPairGenerator;
-import java.security.spec.ECGenParameterSpec;
 import org.junit.Test;
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters;
 import org.bouncycastle.crypto.signers.Ed25519Signer;
@@ -168,10 +166,13 @@ public final class AccountRootEd25519Test {
         return result;
     }
 
-    private static byte[] generateP256PublicKeyDer() throws Exception {
-        KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
-        generator.initialize(new ECGenParameterSpec("secp256r1"));
-        return generator.generateKeyPair().getPublic().getEncoded();
+    private static byte[] generateP256PublicKeyDer() {
+        // RFC 5480 SubjectPublicKeyInfo for the standard P-256 generator point.
+        // A fixed, provider-independent DER fixture keeps this wire-contract test
+        // deterministic across the host JDK and Android-compatible providers.
+        return hex("3059301306072a8648ce3d020106082a8648ce3d030107"
+                + "034200046b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"
+                + "4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5");
     }
 
     private static void expectIllegalArgument(ThrowingRunnable action) throws Exception {

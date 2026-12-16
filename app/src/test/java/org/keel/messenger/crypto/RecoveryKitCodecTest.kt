@@ -149,7 +149,7 @@ class RecoveryKitCodecTest {
 
     @Test
     fun setupSessionCannotBeUsedAfterClose() {
-        val setup = RecoveryKitCodec.beginSetup(FixedSecureRandom(ByteArray(35) { 7 }))
+        val setup = RecoveryKitCodec.beginSetup(FixedSecureRandom(ByteArray(35) { index -> if (index < 32) 7 else (index - 32).toByte() }))
         setup.close()
         var rejected = false
         try {
