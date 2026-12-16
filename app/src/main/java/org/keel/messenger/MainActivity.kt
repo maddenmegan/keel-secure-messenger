@@ -345,7 +345,7 @@ private fun PreviewNotice() {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(Clay))
-        Text("SAMPLE DATA  ·  MESSAGES STAY ON THIS DEVICE", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
+        Text("SAMPLE DATA  ·  NOT SENT OR SYNCED", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
     }
 }
 
