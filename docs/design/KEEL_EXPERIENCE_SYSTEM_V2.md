@@ -166,7 +166,7 @@ The first-run experience introduces KEEL before asking for account details. It s
 
 ### Flow
 1. **Welcome:** introduce the Keelline, privacy promise and continuity direction. Offer both account-setup preview and direct exploration.
-2. **Identity:** support a username plus optional phone identifier. Phone discovery is off by default and can only be enabled when a valid phone value is present.
+2. **Identity:** support a username plus optional linked phone identifier; a linked phone is a second sign-in route. Phone discovery is a separate privacy choice, off by default, and can only be enabled when a valid phone value is present.
 3. **Review:** show a masked phone value and discovery choice; explain the distinction between account sign-in identifiers and the planned recovery key.
 
 ### Privacy constraints
