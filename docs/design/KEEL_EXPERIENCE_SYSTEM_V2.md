@@ -159,3 +159,26 @@ The current automated Android workflow covers unit tests, Debug assembly, Releas
 | Large font scale | no clipped names, actions or form labels |
 | TalkBack | semantic names, focus order, actionable controls |
 | Vault | screenshot protection and local encrypted note save/list/delete |
+
+## 10. First-run onboarding and account identity preview
+
+The first-run experience introduces KEEL before asking for account details. It should earn curiosity through its own language and clarity, not pressure the user into registration.
+
+### Flow
+1. **Welcome:** introduce the Keelline, privacy promise and continuity direction. Offer both account-setup preview and direct exploration.
+2. **Identity:** support a username plus optional phone identifier. Phone discovery is off by default and can only be enabled when a valid phone value is present.
+3. **Review:** show a masked phone value and discovery choice; explain the distinction between account sign-in identifiers and the planned recovery key.
+
+### Privacy constraints
+- The current build is a design preview: only dummy values should be entered.
+- Username and phone validation happens locally in memory only.
+- No OTP is sent, username is not reserved, account is not registered, and entered values are not persisted.
+- No password or recovery secret is requested in the preview.
+- The real recovery flow is a Milestone 08 dependency; onboarding must not imply that a recovery key is already generated.
+- Phone discovery defaults off. A future real implementation must enforce this choice server-side before showing account discovery as available.
+
+### Quality gates
+- Back navigation returns to the previous onboarding step; skipping enters the local app preview.
+- Profile's account setup action opens the identity preview flow.
+- Username and optional international phone formatting are unit-tested.
+- First-run content respects safe system insets, dynamic font sizing and light/dark palette.
