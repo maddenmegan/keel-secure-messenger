@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -286,7 +289,7 @@ private fun KeelRoot() {
     Surface(modifier = Modifier.fillMaxSize(), color = CanvasBg) {
         Scaffold(
             containerColor = CanvasBg,
-            contentWindowInsets = WindowInsets.safeDrawing,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 if (activeConversation == null) {
                     NavigationBar(
@@ -326,7 +329,11 @@ private fun KeelRoot() {
                 }
             }
         ) { padding ->
-            Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            Box(
+                modifier = Modifier.padding(padding).statusBarsPadding().imePadding()
+                    .then(if (activeConversation != null) Modifier.navigationBarsPadding() else Modifier)
+                    .fillMaxSize()
+            ) {
                 if (activeConversation != null) {
                     ChatPreviewScreen(
                         conversation = activeConversation!!,
@@ -534,12 +541,13 @@ private fun InboxScreen(
                 Spacer(Modifier.weight(1f))
                 Text("LOCAL PREVIEW", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             }
+            val circleLine = Sage.copy(alpha = 0.9f)
             Box(modifier = Modifier.fillMaxWidth().height(77.dp)) {
                 Canvas(modifier = Modifier.fillMaxWidth().height(48.dp)) {
                     val centerY = 24.dp.toPx()
                     val edge = 26.dp.toPx()
                     drawLine(
-                        color = Sage.copy(alpha = 0.9f),
+                        color = circleLine,
                         start = androidx.compose.ui.geometry.Offset(edge, centerY),
                         end = androidx.compose.ui.geometry.Offset(size.width - edge, centerY),
                         strokeWidth = 1.4.dp.toPx(),
@@ -1046,14 +1054,15 @@ private fun AccountScreen(onFeature: (String) -> Unit) {
 
 @Composable
 private fun KeelMarkInBadge() {
+    val markForest = Forest
     Box(modifier = Modifier.size(31.dp).clip(RoundedCornerShape(9.dp)).background(ForestSoft), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(17.dp)) {
             val w = size.width
             val h = size.height
             val sw = w * 0.12f
-            drawLine(Forest, androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.14f), androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.86f), sw)
-            drawLine(Forest, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.16f), sw)
-            drawLine(Forest, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.84f), sw)
+            drawLine(markForest, androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.14f), androidx.compose.ui.geometry.Offset(w * 0.22f, h * 0.86f), sw)
+            drawLine(markForest, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.16f), sw)
+            drawLine(markForest, androidx.compose.ui.geometry.Offset(w * 0.27f, h * 0.5f), androidx.compose.ui.geometry.Offset(w * 0.78f, h * 0.84f), sw)
         }
     }
 }
@@ -1090,6 +1099,7 @@ private fun InfoLine(label: String, value: String) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChatPreviewScreen(
     conversation: Conversation,
