@@ -133,7 +133,8 @@ private data class SpacePreview(
     val description: String,
     val members: String,
     val tint: Color,
-    val accent: Color
+    val accent: Color,
+    val sampleActivity: String
 )
 
 private val demoConversations = listOf(
@@ -145,9 +146,9 @@ private val demoConversations = listOf(
 )
 
 private val demoSpaces = listOf(
-    SpacePreview("Studio North", "A shared place for briefs, files and decisions.", "3 PEOPLE", ForestSoft, Forest),
-    SpacePreview("Field Notes", "Collect sources, annotations and references together.", "5 PEOPLE", Color(0xFFE8EDE6), Forest),
-    SpacePreview("Weekend Plan", "A lightweight plan with tasks, polls and a timeline.", "2 PEOPLE", Sand, Clay)
+    SpacePreview("Studio North", "A shared place for briefs, files and decisions.", "3 PEOPLE", Color(0xFFDCE6DD), Color(0xFF315B49), "Reference board shared"),
+    SpacePreview("Field Notes", "Collect sources, annotations and references together.", "5 PEOPLE", Color(0xFFE8EDE6), Color(0xFF315B49), "Two source notes collected"),
+    SpacePreview("Weekend Plan", "A lightweight plan with tasks, polls and a timeline.", "2 PEOPLE", Color(0xFFF1E9DB), Color(0xFF985A40), "Weekend poll ready")
 )
 
 @Composable
@@ -666,31 +667,60 @@ private fun SpacesScreen(onFeature: (String) -> Unit) {
 
 @Composable
 private fun SpaceCard(index: Int, space: SpacePreview, onClick: () -> Unit) {
+    val featured = index == 1
     Surface(
-        color = SurfaceWhite,
-        shape = RoundedCornerShape(17.dp),
-        border = androidx.compose.foundation.BorderStroke(0.8.dp, Line),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).clickable(onClick = onClick)
+        color = if (featured) ForestDeep else SurfaceWhite,
+        shape = RoundedCornerShape(if (featured) 20.dp else 16.dp),
+        border = if (featured) null else androidx.compose.foundation.BorderStroke(0.8.dp, Line),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(if (featured) 20.dp else 16.dp)).clickable(onClick = onClick)
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(space.tint), contentAlignment = Alignment.Center) {
-                    Text(index.toString().padStart(2, '0'), color = space.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        if (featured) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(color = Color(0xFF365C49), shape = RoundedCornerShape(11.dp)) {
+                        Text("01", color = Color(0xFFE4EEE6), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(space.members, color = Color(0xFFCAD6CD), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.75.sp)
+                    Spacer(Modifier.width(6.dp))
+                    KeelIcon("chevron", Color(0xFFDCE9DF), 16.dp)
                 }
-                Spacer(Modifier.weight(1f))
-                Text(space.members, color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
-                Spacer(Modifier.width(5.dp))
-                KeelIcon("chevron", Muted, 15.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("YOUR CURRENT SPACE", color = Color(0xFFB9CDBE), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                    Text(space.name, color = Color(0xFFF7F4EC), fontFamily = FontFamily.Serif, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.35).sp)
+                    Text(space.description, color = Color(0xFFCAD6CD), fontSize = 13.sp, lineHeight = 19.sp)
+                }
+                HorizontalDivider(color = Color(0xFF466052), thickness = 0.75.dp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(modifier = Modifier.size(31.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF365C49)), contentAlignment = Alignment.Center) {
+                        KeelIcon("document", Color(0xFFDCE9DF), 16.dp)
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("SAMPLE ACTIVITY", color = Color(0xFFB9CDBE), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                        Text(space.sampleActivity, color = Color(0xFFF7F4EC), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("OPEN SPACE", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("PREVIEW WORKSPACE", color = Color(0xFFB9CDBE), fontSize = 9.sp, letterSpacing = 0.55.sp)
+                }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(space.name, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp)
-                Text(space.description, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
-            }
-            HorizontalDivider(color = Line, thickness = 0.7.dp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("OPEN SPACE", color = space.accent, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Spacer(Modifier.weight(1f))
-                Text("Preview workspace", color = Muted, fontSize = 8.sp)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(space.tint), contentAlignment = Alignment.Center) {
+                    Text(index.toString().padStart(2, '0'), color = space.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(space.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(space.sampleActivity, color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(space.members, color = space.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
+                }
+                KeelIcon("chevron", Muted, 17.dp)
             }
         }
     }
