@@ -77,3 +77,8 @@ Text colours are chosen for readable contrast on the primary light surfaces. The
 ## Preview installation
 
 The redesigned Debug variant uses the separate application ID `org.keel.messenger.debug.ui.v2` (label: **KEEL UI v2 Preview**). It is intended to install alongside the earlier `org.keel.messenger.debug.ui` preview and the original `org.keel.messenger.debug` preview, so those existing installations and their device-local Vault data are not overwritten or removed during this UI review.
+
+
+## Current preview identity
+
+The redesigned v3 Debug variant uses the separate application ID `org.keel.messenger.debug.ui.v3` (label: **KEEL UI v3 Preview**). It is intended to install alongside the earlier v2 preview (`org.keel.messenger.debug.ui.v2`), the first redesign preview (`org.keel.messenger.debug.ui`) and the original `org.keel.messenger.debug` preview. Existing app data and local Vault contents are not overwritten or imported.
