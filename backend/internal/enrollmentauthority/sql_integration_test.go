@@ -122,7 +122,7 @@ func TestSQLEnrollmentAuthorityLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-		var requestSuffixBytes [8]byte
+	var requestSuffixBytes [8]byte
 	if _, err := rand.Read(requestSuffixBytes[:]); err != nil {
 		t.Fatalf("generate unique Enrollment Authority fixture suffix: %v", err)
 	}
@@ -146,7 +146,7 @@ func TestSQLEnrollmentAuthorityLifecycle(t *testing.T) {
 
 	// Several concurrent requests with the same idempotency key must return the
 	// one exact JSON attestation committed by the first successful completion.
-		concurrentRequest := makeBootstrapRequest(t, "sql_concurrent_"+requestSuffix,
+	concurrentRequest := makeBootstrapRequest(t, "sql_concurrent_"+requestSuffix,
 		base64.RawURLEncoding.EncodeToString([]byte("sql-concurrent-idem-"+requestSuffix)))
 	const workers = 6
 	start := make(chan struct{})
