@@ -38,5 +38,6 @@ class KeelOnboardingValidationTest {
         assertTrue(masked.endsWith("5678"))
         assertFalse(masked.contains("01712345678"))
         assertEquals("Not linked", maskKeelPhone(""))
+        assertEquals("+••••5678", maskKeelPhone("+12345678"))
     }
 }
