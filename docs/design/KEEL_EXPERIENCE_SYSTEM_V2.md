@@ -142,6 +142,8 @@ The aspiration is 10/10 in each quality dimension. This is a quality target, not
 - Pane widths should preserve readable message measure; never stretch message bubbles across the full tablet canvas.
 
 Adaptive layout is part of the product, not a scaled-up phone mockup.
+- On medium/expanded single-pane destinations, constrain reading content to a centered maximum width of 760dp; do not stretch forms or workspaces across a wide tablet canvas.
+
 
 ## 9. Release validation matrix
 
