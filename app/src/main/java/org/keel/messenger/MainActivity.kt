@@ -200,10 +200,10 @@ private fun installKeelFontFamily(context: Context): FontFamily = runCatching {
         return target
     }
     FontFamily(
-        Font(fontFile("regular").absolutePath, FontWeight.Normal),
-        Font(fontFile("medium").absolutePath, FontWeight.Medium),
-        Font(fontFile("semibold").absolutePath, FontWeight.SemiBold),
-        Font(fontFile("bold").absolutePath, FontWeight.Bold)
+        Font(fontFile("regular"), FontWeight.Normal),
+        Font(fontFile("medium"), FontWeight.Medium),
+        Font(fontFile("semibold"), FontWeight.SemiBold),
+        Font(fontFile("bold"), FontWeight.Bold)
     )
 }.getOrElse {
     FontFamily.Default
