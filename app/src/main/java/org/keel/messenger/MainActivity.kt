@@ -344,7 +344,7 @@ private fun KeelRoot() {
             ) { padding ->
                 Row(
                     modifier = Modifier.padding(padding).statusBarsPadding().imePadding()
-                        .then(if (isWide) Modifier.navigationBarsPadding() else Modifier)
+                        .then(if (isWide || activeConversation != null) Modifier.navigationBarsPadding() else Modifier)
                         .fillMaxSize()
                 ) {
                     if (isWide) {
