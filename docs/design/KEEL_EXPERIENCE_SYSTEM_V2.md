@@ -131,3 +131,29 @@ A screen is not complete until:
 - Build, unit tests and physical-device smoke tests pass.
 
 The aspiration is 10/10 in each quality dimension. This is a quality target, not a claim that a score can be objectively guaranteed. Product quality is re-evaluated using usability tests, accessibility checks, stability and retention evidence.
+
+## 8. Adaptive navigation and multi-pane behaviour
+
+- **Compact (<600dp):** bottom navigation and full-screen conversation flow.
+- **Medium (600–839dp):** navigation rail with one primary content pane.
+- **Expanded (>=840dp):** navigation rail plus a persistent conversation list and a selected conversation pane.
+- Selecting a different destination clears the selected chat so the destination state is never hidden behind an old conversation.
+- Expanded empty-chat state should invite the user to select a conversation without pretending that any network data is connected.
+- Pane widths should preserve readable message measure; never stretch message bubbles across the full tablet canvas.
+
+Adaptive layout is part of the product, not a scaled-up phone mockup.
+
+## 9. Release validation matrix
+
+The current automated Android workflow covers unit tests, Debug assembly, Release assembly and a Debug APK artifact. It does **not** physically validate the following; these remain required before calling the UI production-ready:
+
+| Environment | Required manual check |
+|---|---|
+| Compact phone, portrait | status bar, navigation gestures, keyboard/composer, one-hand reach |
+| Compact phone, landscape | header/action collision, composer height, scroll |
+| Medium window / foldable | navigation rail, resize transitions, state preservation |
+| Expanded tablet | conversation list + chat split, long names/messages |
+| Dark theme | surfaces, avatars, badges, input fields, sheets and system bars |
+| Large font scale | no clipped names, actions or form labels |
+| TalkBack | semantic names, focus order, actionable controls |
+| Vault | screenshot protection and local encrypted note save/list/delete |
