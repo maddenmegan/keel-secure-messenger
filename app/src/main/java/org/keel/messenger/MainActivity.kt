@@ -79,13 +79,13 @@ import kotlinx.coroutines.withContext
 private val CanvasBg = Color(0xFFF4F2EB)
 private val SurfaceWhite = Color(0xFFFFFEFA)
 private val Ink = Color(0xFF202B27)
-private val Muted = Color(0xFF7B827C)
+private val Muted = Color(0xFF656D67)
 private val Line = Color(0xFFE6E3DA)
 private val Forest = Color(0xFF315B49)
 private val ForestDeep = Color(0xFF243F34)
 private val ForestSoft = Color(0xFFE8EFE9)
 private val Sage = Color(0xFF8FA796)
-private val Clay = Color(0xFFB9785B)
+private val Clay = Color(0xFF985A40)
 private val Sand = Color(0xFFF1E9DB)
 private val ChatCanvas = Color(0xFFF0EEE6)
 private val OutgoingBubble = Color(0xFFE3EEE5)
@@ -321,7 +321,7 @@ private fun KeelWordmark() {
         }
         Text("KEEL", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 2.8.sp)
         Surface(color = Sand, shape = RoundedCornerShape(20.dp)) {
-            Text("PREVIEW", color = Color(0xFF8B6847), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp))
+            Text("PREVIEW", color = Color(0xFF795638), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp))
         }
     }
 }
@@ -345,7 +345,7 @@ private fun PreviewNotice() {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(Clay))
-        Text("SAMPLE DATA  ·  MESSAGES STAY ON THIS DEVICE", color = Color(0xFF756B5D), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
+        Text("SAMPLE DATA  ·  MESSAGES STAY ON THIS DEVICE", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
     }
 }
 
@@ -965,7 +965,7 @@ private fun ChatPreviewScreen(
             horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             KeelIcon("info", Color(0xFF8A6E4E), 14.dp)
-            Text("PREVIEW THREAD  ·  NOT END-TO-END ENCRYPTED", color = Color(0xFF7A674F), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.45.sp)
+            Text("PREVIEW THREAD  ·  NOT END-TO-END ENCRYPTED", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.45.sp)
         }
 
         Column(
