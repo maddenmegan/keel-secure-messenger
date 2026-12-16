@@ -1405,8 +1405,8 @@ private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
                             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                                 Text("KEEL IDENTITY", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
                                 Text("@$normalizedUsername", color = Color(0xFFF7F4EC), fontFamily = FontFamily.Serif, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-                                InfoLine("Phone", maskKeelPhone(phone))
-                                InfoLine("Phone discovery", if (allowPhoneDiscovery && phone.isNotBlank()) "On" else "Off")
+                                OnboardingInfoLine("Phone", maskKeelPhone(phone))
+                                OnboardingInfoLine("Phone discovery", if (allowPhoneDiscovery && phone.isNotBlank()) "On" else "Off")
                                 Text("PREVIEW ONLY · NOT REGISTERED", color = Color(0xFFCAD6CD), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
                             }
                         }
@@ -1452,6 +1452,17 @@ private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun OnboardingInfoLine(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = Color(0xFFCAD6CD), fontSize = 12.sp, modifier = Modifier.weight(1f))
+            Text(value, color = Color(0xFFF7F4EC), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+        HorizontalDivider(color = Color(0xFF466052), thickness = 0.65.dp)
     }
 }
 
