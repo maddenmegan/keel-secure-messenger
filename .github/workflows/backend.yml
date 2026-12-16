@@ -1,0 +1,193 @@
+name: Backend checks
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - "compose.postgres-test.yaml"
+      - "tools/run-mtls-process-gate.sh"
+      - "tools/generate-mtls-test-fixtures.py"
+      - "tools/test_mtls_fixture_generator.py"
+      - "tools/provision-mtls-test-databases.sh"
+      - "tools/test_mtls_db_provisioner.py"
+      - "tools/validate-mtls-database-urls.py"
+      - "tools/test_mtls_database_url_policy.py"
+      - "tools/mtls_gate_preflight.py"
+      - "tools/test_mtls_gate_preflight.py"
+      - "tools/test_postgres_acl_isolation.py"
+      - "docs/MULTIPROCESS_MTLS_ACCEPTANCE_BN.md"
+      - "tools/verify-local.sh"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "compose.postgres-test.yaml"
+      - "tools/run-mtls-process-gate.sh"
+      - "tools/generate-mtls-test-fixtures.py"
+      - "tools/test_mtls_fixture_generator.py"
+      - "tools/provision-mtls-test-databases.sh"
+      - "tools/test_mtls_db_provisioner.py"
+      - "tools/validate-mtls-database-urls.py"
+      - "tools/test_mtls_database_url_policy.py"
+      - "tools/mtls_gate_preflight.py"
+      - "tools/test_mtls_gate_preflight.py"
+      - "tools/test_postgres_acl_isolation.py"
+      - "docs/MULTIPROCESS_MTLS_ACCEPTANCE_BN.md"
+      - "tools/verify-local.sh"
+      - ".github/workflows/backend.yml"
+
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.23.x"
+          cache-dependency-path: backend/go.mod
+      - name: mTLS fixture generator tests
+        run: python3 ../tools/test_mtls_fixture_generator.py
+      - name: mTLS PostgreSQL provisioner contract tests
+        run: python3 ../tools/test_mtls_db_provisioner.py
+      - name: mTLS database URL policy tests
+        run: python3 ../tools/test_mtls_database_url_policy.py
+      - name: mTLS harness certificate preflight tests
+        run: python3 ../tools/test_mtls_gate_preflight.py
+      - name: PostgreSQL integration test ACL isolation contract
+        run: python3 ../tools/test_postgres_acl_isolation.py
+      - name: Verify formatting
+        run: |
+          unformatted="$(gofmt -l ./cmd ./internal ./migrations)"
+          if [[ -n "$unformatted" ]]; then
+            printf "Go files requiring gofmt:\\n%s\\n" "$unformatted"
+            exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Unit tests
+        run: go test ./...
+      - name: Build development acceptance probes and Enrollment Authority helpers
+        run: |
+          go build ./cmd/mtls-bootstrap-probe
+          go build ./cmd/enrollment-authority
+          go build ./cmd/enrollment-authority-keygen
+      - name: Race detector (serial packages)
+        run: go test -p 1 -race -count=1 -timeout=120s ./...
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: keel
+          POSTGRES_PASSWORD: keel_local_test_only
+          POSTGRES_DB: keel_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U keel -d keel_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      KEEL_TEST_DATABASE_URL: postgres://keel:keel_local_test_only@127.0.0.1:5432/keel_test?sslmode=disable
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.23.x"
+          cache-dependency-path: backend/go.mod
+      - name: Verify formatting
+        run: |
+          unformatted="$(gofmt -l ./cmd ./internal ./migrations)"
+          if [[ -n "$unformatted" ]]; then
+            printf "Go files requiring gofmt:\\n%s\\n" "$unformatted"
+            exit 1
+          fi
+      - name: Vet including PostgreSQL driver
+        run: go vet -tags postgres ./...
+      - name: Build backend services with PostgreSQL driver
+        run: |
+          go build -tags postgres ./cmd/api
+          go build -tags postgres ./cmd/tree-anchor
+          go build -tags postgres ./cmd/tree-anchor-migrate
+          go build -tags postgres ./cmd/account-anchor
+          go build -tags postgres ./cmd/account-anchor-migrate
+          go build -tags postgres ./cmd/enrollment-authority
+          go build -tags postgres ./cmd/enrollment-authority-migrate
+          go build -tags postgres ./cmd/witness
+          go build -tags postgres ./cmd/witness-migrate
+          go build ./cmd/enrollment-authority-keygen
+      - name: Real PostgreSQL integration tests
+        # Packages share one disposable database; serial execution is required
+        # because runtime-role cases deliberately change database ACLs.
+        run: go test -p 1 -tags postgres -count=1 ./...
+      - name: PostgreSQL race tests (serial packages, including HTTP recovery lifecycle)
+        run: go test -p 1 -tags postgres -race -count=1 -timeout=180s ./...
+
+
+  five-process-mtls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: keel
+          POSTGRES_PASSWORD: keel_local_test_only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U keel -d postgres"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.23.x"
+          cache-dependency-path: backend/go.mod
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Generate disposable PKI/signing fixtures
+        run: python3 tools/generate-mtls-test-fixtures.py "$RUNNER_TEMP/keel-mtls-fixtures"
+      - name: Provision isolated databases, migrate, and grant runtime roles
+        env:
+          PGPASSWORD: keel_local_test_only
+        run: |
+          bash tools/provision-mtls-test-databases.sh \
+            "postgres://keel@127.0.0.1:5432/postgres?sslmode=disable" \
+            "$RUNNER_TEMP/keel-mtls-runtime-databases.env"
+      - name: Run five-process mTLS and signed bootstrap acceptance
+        run: |
+          bash tools/run-mtls-process-gate.sh \
+            "$RUNNER_TEMP/keel-mtls-fixtures/keel-mtls-test.env" \
+            "$RUNNER_TEMP/keel-mtls-runtime-databases.env"
