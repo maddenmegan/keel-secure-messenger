@@ -34,7 +34,14 @@ class PostgreSQLACLIsolationContractTests(unittest.TestCase):
                 self.assertIn("testpostgres.SetPublicDatabasePrivilege", source)
                 # ACL restoration runs from t.Cleanup; the admin DB must also
                 # close from t.Cleanup so LIFO ordering restores ACLs first.
-                self.assertRegex(source, r"t\.Cleanup\(func\(\) \{ _ = (?:adminDB|ownerDB|db)\.Close\(\) \}\)")
+                if relative == "internal/treeanchor/sql_integration_test.go":
+                    # This test uses a separate control connection and an isolated
+                    # per-run database; both pools must close before that database drops.
+                    self.assertRegex(source, r"t\\.Cleanup\\(func\\(\\) \\{")
+                    self.assertIn("_ = ownerDB.Close()", source)
+                    self.assertIn("_ = controlDB.Close()", source)
+                else:
+                    self.assertRegex(source, r"t\\.Cleanup\\(func\\(\\) \\{ _ = (?:adminDB|ownerDB|db)\\.Close\\(\\) \\}\\)")
                 self.assertNotRegex(
                     source,
                     r"(?:GRANT|REVOKE)\s+(?:CREATE|TEMPORARY)\s+ON\s+DATABASE[^\n]*\bPUBLIC\b",
