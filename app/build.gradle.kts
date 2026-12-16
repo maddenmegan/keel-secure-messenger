@@ -5,7 +5,11 @@ plugins {
 
 android {
     namespace = "org.keel.messenger"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "org.keel.messenger"

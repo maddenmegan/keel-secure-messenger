@@ -606,8 +606,8 @@ func (s *SQL) PruneExpired(ctx context.Context, now time.Time) (PruneStats, erro
 
 		result, err = tx.ExecContext(ctx,
 			`DELETE FROM auth_challenges
-			 WHERE (used_at IS NOT NULL AND used_at <= $1 - INTERVAL '24 hours')
-			    OR (used_at IS NULL AND expires_at <= $1 - INTERVAL '24 hours')`, now.UTC())
+			 WHERE (used_at IS NOT NULL AND used_at <= ($1::timestamptz - INTERVAL '24 hours'))
+			    OR (used_at IS NULL AND expires_at <= ($1::timestamptz - INTERVAL '24 hours'))`, now.UTC())
 		if err != nil {
 			return mapSQLError(err)
 		}
@@ -618,8 +618,8 @@ func (s *SQL) PruneExpired(ctx context.Context, now time.Time) (PruneStats, erro
 
 		result, err = tx.ExecContext(ctx,
 			`DELETE FROM account_recovery_challenges
-			 WHERE (used_at IS NOT NULL AND used_at <= $1 - INTERVAL '24 hours')
-			    OR (used_at IS NULL AND expires_at <= $1 - INTERVAL '24 hours')`, now.UTC())
+			 WHERE (used_at IS NOT NULL AND used_at <= ($1::timestamptz - INTERVAL '24 hours'))
+			    OR (used_at IS NULL AND expires_at <= ($1::timestamptz - INTERVAL '24 hours'))`, now.UTC())
 		if err != nil {
 			return mapSQLError(err)
 		}

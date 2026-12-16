@@ -441,9 +441,13 @@ func assertAccountAnchorRuntimeRoleRejectsDatabasePrivileges(
 	if _, err := adminDB.ExecContext(ctx, "CREATE ROLE "+probeOwner+" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS"); err != nil {
 		t.Fatalf("create temporary non-superuser database-owner probe role: %v", err)
 	}
+	probeOwnerCreated := true
 	ownerChanged := false
 	ownerMembershipGranted := false
 	cleanupOwnerProbe := func() error {
+		if !probeOwnerCreated {
+			return nil
+		}
 		if ownerMembershipGranted {
 			if _, err := adminDB.ExecContext(context.Background(), "REVOKE "+probeOwner+" FROM "+quotedRole); err != nil {
 				return err
@@ -459,8 +463,11 @@ func assertAccountAnchorRuntimeRoleRejectsDatabasePrivileges(
 		if _, err := adminDB.ExecContext(context.Background(), "REVOKE ALL PRIVILEGES ON DATABASE "+quotedDatabase+" FROM "+probeOwner); err != nil {
 			return err
 		}
-		_, err := adminDB.ExecContext(context.Background(), "DROP ROLE IF EXISTS "+probeOwner)
-		return err
+		if _, err := adminDB.ExecContext(context.Background(), "DROP ROLE IF EXISTS "+probeOwner); err != nil {
+			return err
+		}
+		probeOwnerCreated = false
+		return nil
 	}
 	t.Cleanup(func() {
 		if err := cleanupOwnerProbe(); err != nil {

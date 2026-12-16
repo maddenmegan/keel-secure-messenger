@@ -43,4 +43,4 @@ jobs:
       - name: Run cryptographic envelope and root-signer regression tests
         env:
           BCPROV_JAR: ${{ github.workspace }}/tools/crypto-selftest/gradle-resolver/build/resolved/bcprov-lts8on-2.73.14.jar
-        run: ./tools/crypto-selftest/run.sh
+        run: bash tools/crypto-selftest/run.sh

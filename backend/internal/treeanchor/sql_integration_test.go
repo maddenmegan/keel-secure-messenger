@@ -104,6 +104,17 @@ func TestSQLGlobalTreeAnchorLifecycle(t *testing.T) {
 	if _, err := ownerDB.ExecContext(ctx, "REVOKE UPDATE ON public.keel_global_tree_anchor_state FROM "+quotedRuntimeRole); err != nil {
 		t.Fatalf("revoke temporary table-wide state UPDATE: %v", err)
 	}
+	// Restore the full column-scoped UPDATE allowlist before testing one missing
+	// column grant. This keeps the negative probe independent from the table grant.
+	for _, column := range []string{
+		"tree_size", "root_hash", "tree_head_digest", "witness_timestamp",
+		"witness_signature", "anchor_sequence", "anchored_at", "receipt_signature",
+	} {
+		statement := "GRANT UPDATE (" + pq.QuoteIdentifier(column) + ") ON public.keel_global_tree_anchor_state TO " + quotedRuntimeRole
+		if _, err := ownerDB.ExecContext(ctx, statement); err != nil {
+			t.Fatalf("restore least-privilege state UPDATE on %s: %v", column, err)
+		}
+	}
 	if _, err := ownerDB.ExecContext(ctx, "REVOKE UPDATE (tree_head_digest) ON public.keel_global_tree_anchor_state FROM "+quotedRuntimeRole); err != nil {
 		t.Fatalf("revoke one required column-scoped state UPDATE grant: %v", err)
 	}
@@ -616,9 +627,13 @@ func assertTreeAnchorRuntimeRoleRejectsDatabasePrivileges(
 	if _, err := adminDB.ExecContext(ctx, "CREATE ROLE "+probeOwner+" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS"); err != nil {
 		t.Fatalf("create temporary non-superuser database-owner probe role: %v", err)
 	}
+	probeOwnerCreated := true
 	ownerChanged := false
 	ownerMembershipGranted := false
 	cleanupOwnerProbe := func() error {
+		if !probeOwnerCreated {
+			return nil
+		}
 		if ownerMembershipGranted {
 			if _, err := adminDB.ExecContext(context.Background(), "REVOKE "+probeOwner+" FROM "+quotedRole); err != nil {
 				return err
@@ -634,8 +649,11 @@ func assertTreeAnchorRuntimeRoleRejectsDatabasePrivileges(
 		if _, err := adminDB.ExecContext(context.Background(), "REVOKE ALL PRIVILEGES ON DATABASE "+quotedDatabase+" FROM "+probeOwner); err != nil {
 			return err
 		}
-		_, err := adminDB.ExecContext(context.Background(), "DROP ROLE IF EXISTS "+probeOwner)
-		return err
+		if _, err := adminDB.ExecContext(context.Background(), "DROP ROLE IF EXISTS "+probeOwner); err != nil {
+			return err
+		}
+		probeOwnerCreated = false
+		return nil
 	}
 	t.Cleanup(func() {
 		if err := cleanupOwnerProbe(); err != nil {

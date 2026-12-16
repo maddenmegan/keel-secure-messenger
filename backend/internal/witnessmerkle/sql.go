@@ -320,9 +320,12 @@ func (l *SQLLog) ConsistencyProof(ctx context.Context, oldSize, newSize uint64) 
 			return ConsistencyResult{}, err
 		}
 	}
-	proof, err := l.consistencySubproof(ctx, tx, oldSize, 0, newSize, true)
-	if err != nil {
-		return ConsistencyResult{}, err
+	var proof []Hash
+	if oldSize != 0 {
+		proof, err = l.consistencySubproof(ctx, tx, oldSize, 0, newSize, true)
+		if err != nil {
+			return ConsistencyResult{}, err
+		}
 	}
 	if !VerifyConsistency(oldSize, newSize, oldRoot, newHead.RootHash, proof) {
 		return ConsistencyResult{}, ErrInvalidProof
@@ -511,7 +514,13 @@ func equalHashBytes(hash Hash, value []byte) bool {
 }
 
 func largestPowerOfTwoLess(size uint64) uint64 {
-	// All callers use size > 1.
+	// A zero result is a safe sentinel for the degenerate size <= 1 case.
+	// Recursive consistency proofs handle the empty prefix before calling
+	// this helper; the guard prevents unsigned underflow if a future caller
+	// violates that precondition.
+	if size <= 1 {
+		return 0
+	}
 	return uint64(1) << (bits.Len64(size-1) - 1)
 }
 

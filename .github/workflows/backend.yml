@@ -173,7 +173,7 @@ jobs:
         env:
           PGPASSWORD: keel_local_test_only
         run: |
-          tools/provision-mtls-test-databases.sh \
+          bash tools/provision-mtls-test-databases.sh \
             "postgres://keel@127.0.0.1:5432/postgres?sslmode=disable" \
             "$RUNNER_TEMP/keel-mtls-runtime-databases.env"
       - name: Run five-process mTLS and signed bootstrap acceptance
