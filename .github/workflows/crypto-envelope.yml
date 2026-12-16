@@ -1,0 +1,46 @@
+name: Crypto envelope regression checks
+
+on:
+  push:
+    paths:
+      - "app/src/main/java/org/keel/messenger/crypto/**"
+      - "tools/crypto-selftest/**"
+      - ".github/workflows/crypto-envelope.yml"
+  pull_request:
+    paths:
+      - "app/src/main/java/org/keel/messenger/crypto/**"
+      - "tools/crypto-selftest/**"
+      - ".github/workflows/crypto-envelope.yml"
+
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  envelope-selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK 21
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "9.6.0"
+          cache-provider: basic
+      - name: Resolve the pinned Bouncy Castle LTS artifact
+        run: gradle --no-daemon -p tools/crypto-selftest/gradle-resolver resolveBcprov
+      - name: Run cryptographic envelope and root-signer regression tests
+        env:
+          BCPROV_JAR: ${{ github.workspace }}/tools/crypto-selftest/gradle-resolver/build/resolved/bcprov-lts8on-2.73.14.jar
+        run: ./tools/crypto-selftest/run.sh

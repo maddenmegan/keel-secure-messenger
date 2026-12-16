@@ -1,0 +1,326 @@
+openapi: 3.1.0
+info:
+  title: Keel Secure Messenger API
+  version: 0.2.0-dev
+  description: >-
+    Development API contract. Identity bootstrap, device-signature challenge login,
+    opaque mailbox transport, device-scoped inbox, trusted-device management and
+    account-root recovery enrollment and challenge-bound encrypted recovery-envelope
+    upload/restore routes are implemented against the available store interfaces.
+    Live PostgreSQL integration still requires a successful external CI run. The file store
+    is not encrypted at rest and neither store is production-ready. This API does not itself
+    establish End-to-End Encryption. Clients must encrypt payloads before upload.
+servers:
+  - url: http://localhost:8080
+    description: Local development only; production TLS and PostgreSQL persistence are not configured.
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get:
+      security: []
+      summary: Liveness probe
+      responses:
+        '200': { description: Process is running }
+  /readyz:
+    get:
+      security: []
+      summary: Development readiness status
+      responses:
+        '200': { description: Development-only storage status }
+  /v1/accounts/bootstrap:
+    post:
+      security: []
+      summary: Bootstrap the first account device (development/admin gated)
+      parameters:
+        - in: header
+          name: X-Registration-Token
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, device_id, signing_public_key, identity_public_key, device_binding_signature]
+              properties:
+                username: { type: string, pattern: '^[a-z0-9][a-z0-9._-]{2,31}$' }
+                device_id: { type: string, minLength: 8, maxLength: 80 }
+                signing_public_key: { type: string, description: Base64url-encoded P-256 ECDSA X.509 SubjectPublicKeyInfo }
+                identity_public_key: { type: string, description: Base64url-encoded P-256 ECDSA identity public key (X.509 SubjectPublicKeyInfo) }
+                device_binding_signature: { type: string, description: Identity key signature over the KEEL-DEVICE-BOOTSTRAP-V1 payload }
+      responses:
+        '201': { description: Account and initial device created }
+        '401': { description: Invalid registration token or device binding }
+        '409': { description: Username or device already exists }
+        '503': { description: Bootstrap disabled }
+  /v1/auth/challenges:
+    post:
+      security: []
+      summary: Request a one-time device authentication challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, device_id]
+              properties:
+                identifier: { type: string, description: Username or opaque account ID; phone login is not yet implemented }
+                device_id: { type: string }
+      responses:
+        '201': { description: Challenge created; client signs the domain-separated payload with its device signing key }
+        '401': { description: Authentication failed }
+        '429': { description: Rate limited }
+  /v1/auth/verify:
+    post:
+      security: []
+      summary: Verify a challenge and issue a short-lived bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, device_id, challenge_id, signature]
+              properties:
+                identifier: { type: string }
+                device_id: { type: string }
+                challenge_id: { type: string }
+                signature: { type: string, description: Base64url ASN.1 DER ECDSA P-256 signature over SHA-256 }
+      responses:
+        '200': { description: Fifteen-minute development bearer token issued }
+        '401': { description: Invalid, expired or replayed challenge }
+  /v1/recovery/challenges:
+    post:
+      security: []
+      summary: Start recovery-based enrollment of a new device
+      description: >-
+        Existing and unknown account identifiers receive the same accepted response shape.
+        If the account exists, the server stores a short-lived challenge bound to the new
+        device's public signing key. The client must recover its account identity private key
+        locally from a separately designed recovery envelope; that key and any recovery secret
+        are never sent to this endpoint. This server route currently accepts username or opaque
+        account ID; verified phone identifiers are not implemented yet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, device_id, signing_public_key]
+              properties:
+                identifier: { type: string, minLength: 1, maxLength: 128 }
+                device_id: { type: string, minLength: 8, maxLength: 80 }
+                signing_public_key: { type: string, description: Base64url P-256 ECDSA X.509 SubjectPublicKeyInfo for the newly created device key }
+      responses:
+        '202': { description: Generic accepted response; does not confirm whether the account exists }
+        '400': { description: Invalid identifier, device ID or public key }
+        '429': { description: Rate limited }
+  /v1/recovery/complete:
+    post:
+      security: []
+      summary: Verify recovered account identity and enroll the new device
+      description: >-
+        Client signs the domain-separated KEEL-RECOVERY-ENROLL-V1 payload using the
+        recovered account identity private key. Server atomically consumes the single-use
+        recovery challenge, revokes the previous trusted device set, registers the bound
+        device public key and creates a session. Other devices can be re-linked from the
+        recovered device after the account owner verifies them.
+        This does not itself decrypt or restore cloud archive data; client recovery-envelope
+        derivation/decryption and archive restore are separate unfinished milestones.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, signature]
+              properties:
+                challenge_id: { type: string }
+                signature: { type: string, description: Base64url ASN.1 DER ECDSA P-256 signature over SHA-256 of the recovery payload }
+      responses:
+        '200': { description: New device enrolled, previous devices revoked and short-lived session issued }
+        '401': { description: Invalid, expired, missing or replayed recovery challenge or signature }
+        '409': { description: Proposed device ID already exists }
+        '429': { description: Rate limited }
+  /v2/recovery/envelope:
+    put:
+      summary: Store or rotate the active client-encrypted recovery envelope
+      description: >-
+        Requires an authenticated trusted device and a 64-byte Ed25519 root signature.
+        The signature binds the account, monotonically increasing key version, envelope/KDF
+        suites, exact KDF-parameter JSON bytes, salt, nonce and SHA-256 ciphertext digest.
+        The server never receives the Recovery Secret, root signing seed or plaintext key bundle.
+        A root-authorized signature is required because a compromised device session alone
+        must not be able to replace the user's emergency recovery envelope with garbage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key_version, envelope_suite, kdf_suite, kdf_parameters, kdf_salt, nonce, wrapped_root_key, root_signature]
+              properties:
+                key_version: { type: integer, minimum: 1 }
+                envelope_suite: { type: string, const: AES-256-GCM }
+                kdf_suite: { type: string, const: HKDF-SHA-256 }
+                kdf_parameters:
+                  type: object
+                  required: [format_version, hkdf_info]
+                  properties:
+                    format_version: { type: integer, const: 1 }
+                    hkdf_info: { type: string, const: KEEL/ACCOUNT-RECOVERY-ENVELOPE/KEK/V1 }
+                  additionalProperties: false
+                kdf_salt: { type: string, description: Base64url no-padding; exactly 32 bytes }
+                nonce: { type: string, description: Base64url no-padding; exactly 12 bytes }
+                wrapped_root_key: { type: string, description: Base64url no-padding; exactly 89 bytes of AES-256-GCM ciphertext plus tag }
+                root_signature: { type: string, description: Base64url no-padding; 64-byte Ed25519 signature over KEEL-RECOVERY-ENVELOPE-UPLOAD-V1 canonical payload }
+      responses:
+        '201': { description: Encrypted recovery envelope stored or rotated }
+        '400': { description: Invalid suite, KDF metadata or encoded field length }
+        '401': { description: Missing authentication or invalid Account Root signature }
+        '409': { description: Root recovery is not enabled or key version is not the next sequential version }
+        '429': { description: Rate limited }
+        '503': { description: Storage unavailable }
+  /v2/recovery/envelope/restore:
+    post:
+      security: []
+      summary: Retrieve the encrypted recovery envelope using a live recovery challenge
+      description: >-
+        Requires both the 128-bit opaque challenge ID and the exact 32-byte challenge value
+        returned by POST /v2/recovery/challenges. The challenge must be persisted, unconsumed
+        and unexpired. The route returns only the latest encrypted envelope and is not an
+        account lookup endpoint; unknown/expired/consumed challenges receive the same generic
+        unavailable response. The envelope remains encrypted to the user's offline Recovery Secret.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, challenge]
+              properties:
+                challenge_id: { type: string }
+                challenge: { type: string, description: Base64url no-padding; exact 32-byte one-time challenge value }
+      responses:
+        '200':
+          description: Current encrypted recovery envelope metadata, ciphertext and Account Root signature. The client decrypts locally using the Recovery Secret, derives the Account Root Public Key from the recovered bundle, then independently verifies root_signature before installing recovered keys.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [key_version, envelope_suite, kdf_suite, kdf_parameters, kdf_salt, nonce, wrapped_root_key, root_signature, created_at]
+                properties:
+                  key_version: { type: integer, minimum: 1 }
+                  envelope_suite: { type: string, const: AES-256-GCM }
+                  kdf_suite: { type: string, const: HKDF-SHA-256 }
+                  kdf_parameters: { type: object }
+                  kdf_salt: { type: string, description: Base64url no-padding; exactly 32 bytes }
+                  nonce: { type: string, description: Base64url no-padding; exactly 12 bytes }
+                  wrapped_root_key: { type: string, description: Base64url no-padding; exactly 89 bytes }
+                  root_signature: { type: string, description: Base64url no-padding; exactly 64 bytes; Ed25519 signature over the canonical upload payload }
+                  created_at: { type: string, format: date-time }
+        '404': { description: Challenge or recovery envelope unavailable }
+        '409': { description: Legacy unsigned envelope requires an authorized signed rotation }
+        '429': { description: Rate limited }
+  /v1/me:
+    get:
+      summary: Return the current account and device IDs
+      responses:
+        '200': { description: Authenticated account/device identity }
+        '401': { description: Missing or expired token }
+  /v1/devices:
+    get:
+      summary: List devices belonging to the authenticated account
+      description: Returns public device metadata only; signing keys are never returned.
+      responses:
+        '200': { description: Device list including current-device and revocation status }
+        '401': { description: Missing or expired token }
+    post:
+      summary: Link a new device using an approval signature from the account identity key
+      description: >-
+        The new device creates its own P-256 device signing key. An already trusted
+        device signs the new device ID and public key with the account identity key.
+        The identity private key is not uploaded or transferred. QR/out-of-band pairing
+        pairing UI and client-side recovery-envelope decryption are not yet implemented.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, signing_public_key, device_binding_signature]
+              properties:
+                device_id: { type: string, minLength: 8, maxLength: 80 }
+                signing_public_key: { type: string, description: Base64url P-256 ECDSA X.509 SubjectPublicKeyInfo }
+                device_binding_signature: { type: string, description: Account identity-key signature over KEEL-DEVICE-LINK-V1 canonical payload }
+      responses:
+        '201': { description: New device approved and registered }
+        '400': { description: Invalid device ID, key or signature encoding }
+        '401': { description: Invalid account identity-key approval }
+        '409': { description: Device ID already registered }
+        '429': { description: Rate limited }
+  /v1/mailbox/messages:
+    post:
+      summary: Queue an opaque, sender-signed message envelope
+      description: >-
+        The server verifies the sender device signature and recipient device routing,
+        but cannot prove the payload is ciphertext. Plaintext must never be submitted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message_id, recipient_account_id, recipient_device_id, ciphertext, signature]
+              properties:
+                message_id: { type: string }
+                recipient_account_id: { type: string }
+                recipient_device_id: { type: string }
+                ciphertext: { type: string, description: Base64url opaque bytes; maximum 64 KiB }
+                signature: { type: string, description: Base64url ASN.1 DER ECDSA P-256 signature over SHA-256 over KEEL-MESSAGE-V1 canonical payload }
+      responses:
+        '202': { description: Message queued for the addressed device }
+        '401': { description: Invalid session or sender signature }
+        '404': { description: Recipient device unavailable }
+        '409': { description: Duplicate message ID }
+    get:
+      summary: Retrieve the authenticated device's queued messages
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200': { description: Opaque message envelopes for this device only }
+        '401': { description: Missing or expired token }
+  /v1/mailbox/messages/{messageID}:
+    delete:
+      summary: Acknowledge and remove a message from the authenticated device's mailbox
+      parameters:
+        - in: path
+          name: messageID
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Message acknowledged }
+        '404': { description: Message not found for this device }
+  /v1/devices/{deviceID}:
+    delete:
+      summary: Revoke a device belonging to the authenticated account
+      parameters:
+        - in: path
+          name: deviceID
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Device revoked; sessions become unusable }
+        '404': { description: Device not owned by the current account }
+        '400': { description: Current device cannot revoke itself }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque

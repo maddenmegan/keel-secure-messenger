@@ -1,0 +1,22 @@
+.gradle/
+.idea/
+local.properties
+/build/
+/app/build/
+/backend/bin/
+/backend/api
+
+*.iml
+.DS_Store
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Local development persistence (contains account metadata and opaque mailbox payloads)
+.keel-data/
+
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
