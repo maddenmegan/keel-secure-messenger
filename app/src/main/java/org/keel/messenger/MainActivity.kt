@@ -1316,8 +1316,10 @@ private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
                                 OutlinedTextField(
                                     value = phone,
                                     onValueChange = {
-                                        phone = it.filter { char -> char.isDigit() || char == '+' }.take(16)
-                                        if (phone.isBlank()) allowPhoneDiscovery = false
+                                        phone = it.filter { char -> char.isDigit() || char == '+' }.take(20)
+                                        if (phone.isBlank() || !isValidKeelPhone(phone)) {
+                                            allowPhoneDiscovery = false
+                                        }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
