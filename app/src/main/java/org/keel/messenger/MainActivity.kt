@@ -79,7 +79,7 @@ import kotlinx.coroutines.withContext
 private val CanvasBg = Color(0xFFF4F2EB)
 private val SurfaceWhite = Color(0xFFFFFEFA)
 private val Ink = Color(0xFF202B27)
-private val Muted = Color(0xFF656D67)
+private val Muted = Color(0xFF626A64)
 private val Line = Color(0xFFE6E3DA)
 private val Forest = Color(0xFF315B49)
 private val ForestDeep = Color(0xFF243F34)
