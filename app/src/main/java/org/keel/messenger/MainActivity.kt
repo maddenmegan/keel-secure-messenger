@@ -80,6 +80,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -743,7 +744,7 @@ private fun CircleContact(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp),
         modifier = Modifier.width(52.dp).clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
+            .clickable(enabled = onClick != null, role = Role.Button, onClickLabel = "Open $name conversation", onClick = { onClick?.invoke() })
     ) {
         Box(modifier = Modifier.size(48.dp).border(1.5.dp, if (own) Line else Sage, CircleShape).padding(3.dp)) {
             Box(modifier = Modifier.fillMaxSize().clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
@@ -757,7 +758,7 @@ private fun CircleContact(
 @Composable
 private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
-        modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(onClick = onClick),
+        modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Filter $label", onClick = onClick),
         color = if (selected) ForestDeep else SurfaceWhite,
         shape = CircleShape,
         border = androidx.compose.foundation.BorderStroke(0.8.dp, if (selected) ForestDeep else Line)
@@ -775,7 +776,7 @@ private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun HeaderAction(name: String, description: String, onClick: () -> Unit, selected: Boolean = false) {
     Surface(
-        modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = description, onClick = onClick),
+        modifier = Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
         color = if (selected) ForestDeep else SurfaceWhite,
         shape = CircleShape,
         border = if (selected) null else androidx.compose.foundation.BorderStroke(0.8.dp, Line)
@@ -809,7 +810,7 @@ private fun Avatar(initials: String, tint: Color, size: Dp, verified: Boolean = 
 @Composable
 private fun ConversationRow(conversation: Conversation, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 13.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = "Open ${conversation.name} conversation", onClick = onClick).padding(vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
@@ -880,7 +881,7 @@ private fun SpaceCard(index: Int, space: SpacePreview, onClick: () -> Unit) {
         color = if (featured) ForestDeep else SurfaceWhite,
         shape = RoundedCornerShape(if (featured) 20.dp else 16.dp),
         border = if (featured) null else androidx.compose.foundation.BorderStroke(0.8.dp, Line),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(if (featured) 20.dp else 16.dp)).clickable(onClick = onClick)
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(if (featured) 20.dp else 16.dp)).clickable(role = Role.Button, onClickLabel = "Open ${space.name} workspace", onClick = onClick)
     ) {
         if (featured) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1181,7 +1182,7 @@ private fun SettingsRow(icon: String, title: String, subtitle: String, onClick: 
         color = SurfaceWhite,
         shape = RoundedCornerShape(13.dp),
         border = androidx.compose.foundation.BorderStroke(0.75.dp, Line),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).clickable(onClick = onClick)
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).clickable(role = Role.Button, onClickLabel = "Open $title", onClick = onClick)
     ) {
         Row(modifier = Modifier.padding(horizontal = 13.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(modifier = Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(ForestSoft), contentAlignment = Alignment.Center) {
@@ -1391,7 +1392,7 @@ private fun ChatPreviewScreen(
 private fun AttachmentOption(icon: String, label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = label, onClick = onClick)
+            .clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .padding(horizontal = 7.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
