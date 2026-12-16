@@ -6,6 +6,7 @@
         <item name="android:navigationBarColor">#F4F2EB</item>
         <item name="android:statusBarColor">#F4F2EC</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">#F4F2EC</item>
     </style>
