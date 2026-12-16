@@ -873,7 +873,9 @@ private fun SpacesScreen(onFeature: (String) -> Unit) {
 @Composable
 private fun SpaceCard(index: Int, space: SpacePreview, onClick: () -> Unit) {
     val featured = index == 1
-    val cardAccent = if (isSystemInDarkTheme()) { if (index == 3) Clay else Forest } else space.accent
+    val darkTheme = isSystemInDarkTheme()
+    val cardAccent = if (darkTheme) { if (index == 3) Clay else Forest } else space.accent
+    val numberTile = if (darkTheme) ForestSoft else space.tint
     Surface(
         color = if (featured) ForestDeep else SurfaceWhite,
         shape = RoundedCornerShape(if (featured) 20.dp else 16.dp),
@@ -918,7 +920,7 @@ private fun SpaceCard(index: Int, space: SpacePreview, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(space.tint), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(numberTile), contentAlignment = Alignment.Center) {
                     Text(index.toString().padStart(2, '0'), color = cardAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
