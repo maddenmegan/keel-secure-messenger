@@ -122,7 +122,13 @@ func TestSQLEnrollmentAuthorityLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := makeBootstrapRequest(t, "sql_user", base64.RawURLEncoding.EncodeToString([]byte("sql-idempotency-key")))
+		var requestSuffixBytes [8]byte
+	if _, err := rand.Read(requestSuffixBytes[:]); err != nil {
+		t.Fatalf("generate unique Enrollment Authority fixture suffix: %v", err)
+	}
+	requestSuffix := hex.EncodeToString(requestSuffixBytes[:])
+	request := makeBootstrapRequest(t, "sql_user_"+requestSuffix,
+		base64.RawURLEncoding.EncodeToString([]byte("sql-idempotency-key-"+requestSuffix)))
 	issued, err := service.Issue(ctx, request)
 	if err != nil {
 		t.Fatalf("issue through restricted SQL store: %v", err)
@@ -140,7 +146,8 @@ func TestSQLEnrollmentAuthorityLifecycle(t *testing.T) {
 
 	// Several concurrent requests with the same idempotency key must return the
 	// one exact JSON attestation committed by the first successful completion.
-	concurrentRequest := makeBootstrapRequest(t, "sql_concurrent", base64.RawURLEncoding.EncodeToString([]byte("sql-concurrent-idem")))
+		concurrentRequest := makeBootstrapRequest(t, "sql_concurrent_"+requestSuffix,
+		base64.RawURLEncoding.EncodeToString([]byte("sql-concurrent-idem-"+requestSuffix)))
 	const workers = 6
 	start := make(chan struct{})
 	results := make(chan recoverywitness.BootstrapAttestation, workers)

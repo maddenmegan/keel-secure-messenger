@@ -54,17 +54,65 @@ func TestSQLGlobalTreeAnchorLifecycle(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
-	ownerDB, err := sql.Open("postgres", rawURL)
+
+	// Each run receives a fresh database. The global anchor schema has one
+	// immutable singleton and append-only history, so the ordinary integration
+	// suite and the subsequent race suite must not reuse the same database state.
+	controlDB, err := sql.Open("postgres", rawURL)
 	if err != nil {
-		t.Fatalf("open PostgreSQL: %v", err)
+		t.Fatalf("open PostgreSQL control connection: %v", err)
 	}
-	t.Cleanup(func() { _ = ownerDB.Close() })
+	controlDB.SetMaxOpenConns(2)
+	controlDB.SetMaxIdleConns(1)
+	if err := controlDB.PingContext(ctx); err != nil {
+		_ = controlDB.Close()
+		t.Fatalf("ping disposable PostgreSQL control database: %v", err)
+	}
+	var databaseSuffix [8]byte
+	if _, err := rand.Read(databaseSuffix[:]); err != nil {
+		_ = controlDB.Close()
+		t.Fatalf("generate isolated Global Tree Anchor database name: %v", err)
+	}
+	isolatedDatabase := "keel_global_tree_anchor_test_" + hex.EncodeToString(databaseSuffix[:])
+	if _, err := controlDB.ExecContext(ctx, "CREATE DATABASE "+pq.QuoteIdentifier(isolatedDatabase)); err != nil {
+		_ = controlDB.Close()
+		t.Fatalf("create isolated Global Tree Anchor test database: %v", err)
+	}
+	isolatedURL := *parsed
+	isolatedURL.Path = "/" + isolatedDatabase
+	isolatedURL.RawPath = ""
+	parsed = &isolatedURL
+	ownerDB, err := sql.Open("postgres", parsed.String())
+	if err != nil {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		_, _ = controlDB.ExecContext(cleanupCtx, "DROP DATABASE "+pq.QuoteIdentifier(isolatedDatabase))
+		cleanupCancel()
+		_ = controlDB.Close()
+		t.Fatalf("open isolated Global Tree Anchor database: %v", err)
+	}
 	ownerDB.SetMaxOpenConns(16)
 	ownerDB.SetMaxIdleConns(8)
 	ownerDB.SetConnMaxLifetime(5 * time.Minute)
 	if err := ownerDB.PingContext(ctx); err != nil {
-		t.Fatalf("ping disposable PostgreSQL database: %v", err)
+		_ = ownerDB.Close()
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		_, _ = controlDB.ExecContext(cleanupCtx, "DROP DATABASE "+pq.QuoteIdentifier(isolatedDatabase))
+		cleanupCancel()
+		_ = controlDB.Close()
+		t.Fatalf("ping isolated Global Tree Anchor database: %v", err)
 	}
+	t.Cleanup(func() {
+		_ = ownerDB.Close()
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cleanupCancel()
+		_, _ = controlDB.ExecContext(cleanupCtx,
+			`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()`,
+			isolatedDatabase)
+		if _, err := controlDB.ExecContext(cleanupCtx, "DROP DATABASE "+pq.QuoteIdentifier(isolatedDatabase)); err != nil {
+			t.Errorf("drop isolated Global Tree Anchor test database %q: %v", isolatedDatabase, err)
+		}
+		_ = controlDB.Close()
+	})
 
 	if err := MigrateSQLStore(ctx, ownerDB); err != nil {
 		t.Fatalf("apply Global Tree Anchor migration: %v", err)
