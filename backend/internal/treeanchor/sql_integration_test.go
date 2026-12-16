@@ -313,11 +313,11 @@ func TestSQLGlobalTreeAnchorLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wrongLeaves3 := [][]byte{leaves1[0], []byte("different-second-prefix"), []byte("third-leaf")}
-	wrongProof3, err := witnessmerkle.ConsistencyProof(wrongLeaves3, 2)
-	if err != nil {
-		t.Fatal(err)
+	wrongProof3 := append([]witnessmerkle.Hash(nil), validProof3...)
+	if len(wrongProof3) == 0 {
+		t.Fatal("test requires a non-empty consistency proof")
 	}
+	wrongProof3[0][0] ^= 0x80
 	validReceipt3, err := recoverywitness.SignTransparencyTreeAnchorReceipt(anchorPrivate, head3, 3, clock, nil)
 	if err != nil {
 		t.Fatal(err)

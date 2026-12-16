@@ -464,7 +464,7 @@ func (w *SQLWitness) AppendEnvelopeContext(ctx context.Context, accountID string
 	var currentVersion int64
 	var currentDigest []byte
 	err = tx.QueryRowContext(ctx, `SELECT root_public_key, bootstrap_event_id, attestation_digest, last_envelope_version, last_payload_digest
-		FROM public.keel_witness_accounts WHERE account_id = $1`).
+		FROM public.keel_witness_accounts WHERE account_id = $1`, accountID).
 		Scan(&rootPublicKey, &bootstrapEventID, &attestationBytes, &currentVersion, &currentDigest)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrNotRegistered

@@ -149,7 +149,7 @@ class RecoveryKitSetupSession internal constructor(
         ensureOpen()
         val words = ArrayList<CharArray>(RecoveryKitCodec.WORD_COUNT)
         try {
-            mnemonic.forEach { word -> words.add(word.clone()) }
+            mnemonic.forEach { word -> words.add(word.toCharArray()) }
             check(words.size == RecoveryKitCodec.WORD_COUNT) {
                 "BIP-39 library returned an unexpected number of words."
             }
