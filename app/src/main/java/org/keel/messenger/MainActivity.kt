@@ -390,7 +390,7 @@ private fun KeelRoot() {
                                 )
                             }
                             VerticalDivider(
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxHeight(),
                                 color = Line,
                                 thickness = 0.8.dp
                             )
