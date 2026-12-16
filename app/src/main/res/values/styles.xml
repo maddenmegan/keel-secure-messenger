@@ -2,8 +2,8 @@
 <resources>
     <style name="Theme.Keel" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#3857D6</item>
-        <item name="android:navigationBarColor">#F4F2EC</item>
+        <item name="android:colorAccent">#315B49</item>
+        <item name="android:navigationBarColor">#F4F2EB</item>
         <item name="android:statusBarColor">#F4F2EC</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
