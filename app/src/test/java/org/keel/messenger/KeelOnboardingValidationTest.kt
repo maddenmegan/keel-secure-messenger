@@ -33,6 +33,16 @@ class KeelOnboardingValidationTest {
     }
 
     @Test
+    fun phoneDiscoveryConsentMustBeReconfirmedAfterNumberChanges() {
+        val existingPhone = "+8801712345678"
+        assertTrue(shouldRetainKeelPhoneDiscoveryConsent(existingPhone, existingPhone, true))
+        assertFalse(shouldRetainKeelPhoneDiscoveryConsent(existingPhone, "+8801812345678", true))
+        assertFalse(shouldRetainKeelPhoneDiscoveryConsent(existingPhone, "", true))
+        assertFalse(shouldRetainKeelPhoneDiscoveryConsent(existingPhone, "+880", true))
+        assertFalse(shouldRetainKeelPhoneDiscoveryConsent("", existingPhone, false))
+    }
+
+    @Test
     fun phonePreviewMasksAllButLastFourDigits() {
         val masked = maskKeelPhone("+8801712345678")
         assertTrue(masked.endsWith("5678"))
