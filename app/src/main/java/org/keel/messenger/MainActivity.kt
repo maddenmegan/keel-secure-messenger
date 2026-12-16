@@ -402,7 +402,8 @@ private fun InboxScreen(
                 onValueChange = { search = it },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
                 singleLine = true,
-                placeholder = { Text("Search names or messages", fontSize = 12.sp, color = Muted) },
+                label = { Text("Search chats", fontSize = 10.sp) },
+                placeholder = { Text("Names or messages", fontSize = 12.sp, color = Muted) },
                 leadingIcon = { KeelIcon("search", Muted, 19.dp) },
                 trailingIcon = {
                     if (search.isNotBlank()) {
@@ -528,7 +529,7 @@ private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun HeaderAction(name: String, description: String, onClick: () -> Unit, selected: Boolean = false) {
     Surface(
-        modifier = Modifier.size(39.dp).clip(CircleShape).clickable(onClick = onClick),
+        modifier = Modifier.size(39.dp).clip(CircleShape).clickable(onClickLabel = description, onClick = onClick),
         color = if (selected) ForestDeep else SurfaceWhite,
         shape = CircleShape,
         border = if (selected) null else androidx.compose.foundation.BorderStroke(0.8.dp, Line)
@@ -990,6 +991,7 @@ private fun ChatPreviewScreen(
                     value = draft,
                     onValueChange = { draft = it.take(4000) },
                     modifier = Modifier.weight(1f),
+                    label = { Text("Message", fontSize = 10.sp) },
                     placeholder = { Text("Write a message", fontSize = 12.sp, color = Muted) },
                     shape = RoundedCornerShape(20.dp),
                     maxLines = 4,
