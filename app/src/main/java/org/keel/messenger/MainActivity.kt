@@ -316,7 +316,7 @@ private fun KeelTheme(fontFamily: FontFamily, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalKeelPalette provides palette) {
         MaterialTheme(
             colorScheme = scheme,
-            typography = Typography(defaultFontFamily = fontFamily),
+            typography = Typography(fontFamily = fontFamily),
             content = content
         )
     }
