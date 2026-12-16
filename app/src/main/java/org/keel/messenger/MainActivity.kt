@@ -355,11 +355,14 @@ private fun InboxScreen(
     onNewChat: () -> Unit
 ) {
     var search by remember { mutableStateOf("") }
+    var searchVisible by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf("All") }
+    val normalizedSearch = search.trim()
     val filtered = demoConversations.filter { conversation ->
-        val matchesSearch = conversation.name.contains(search, ignoreCase = true) ||
-            conversation.preview.contains(search, ignoreCase = true) ||
-            conversation.handle.contains(search, ignoreCase = true)
+        val matchesSearch = normalizedSearch.isEmpty() ||
+            conversation.name.contains(normalizedSearch, ignoreCase = true) ||
+            conversation.preview.contains(normalizedSearch, ignoreCase = true) ||
+            conversation.handle.contains(normalizedSearch, ignoreCase = true)
         val matchesFilter = when (filter) {
             "Unread" -> conversation.unread > 0
             "Groups" -> conversation.group
@@ -376,7 +379,10 @@ private fun InboxScreen(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             KeelWordmark()
             Spacer(Modifier.weight(1f))
-            HeaderAction("search", "Search conversations") { search = if (search.isEmpty()) " " else "" }
+            HeaderAction("search", "Search conversations") {
+                searchVisible = !searchVisible
+                if (!searchVisible) search = ""
+            }
             Spacer(Modifier.width(7.dp))
             HeaderAction("plus", "New conversation", onNewChat, selected = true)
         }
@@ -390,29 +396,31 @@ private fun InboxScreen(
             Text("A quieter place for the people who matter.", color = Muted, fontSize = 12.sp)
         }
 
-        OutlinedTextField(
-            value = if (search == " ") "" else search,
-            onValueChange = { search = it },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-            singleLine = true,
-            placeholder = { Text("Search names or messages", fontSize = 12.sp, color = Muted) },
-            leadingIcon = { KeelIcon("search", Muted, 19.dp) },
-            trailingIcon = {
-                if (search.isNotBlank() && search != " ") {
-                    TextButton(onClick = { search = "" }) { Text("Clear", color = Forest, fontSize = 10.sp) }
-                }
-            },
-            shape = RoundedCornerShape(14.dp),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = SurfaceWhite,
-                unfocusedContainerColor = SurfaceWhite,
-                focusedIndicatorColor = Forest,
-                unfocusedIndicatorColor = Line,
-                focusedTextColor = Ink,
-                unfocusedTextColor = Ink,
-                cursorColor = Forest
+        if (searchVisible) {
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                singleLine = true,
+                placeholder = { Text("Search names or messages", fontSize = 12.sp, color = Muted) },
+                leadingIcon = { KeelIcon("search", Muted, 19.dp) },
+                trailingIcon = {
+                    if (search.isNotBlank()) {
+                        TextButton(onClick = { search = "" }) { Text("Clear", color = Forest, fontSize = 10.sp) }
+                    }
+                },
+                shape = RoundedCornerShape(14.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = SurfaceWhite,
+                    unfocusedContainerColor = SurfaceWhite,
+                    focusedIndicatorColor = Forest,
+                    unfocusedIndicatorColor = Line,
+                    focusedTextColor = Ink,
+                    unfocusedTextColor = Ink,
+                    cursorColor = Forest
+                )
             )
-        )
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
