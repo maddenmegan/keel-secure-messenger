@@ -345,7 +345,7 @@ private fun PreviewNotice() {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(Clay))
-        Text("SAMPLE DATA  ·  NOT SENT OR SYNCED", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
+        Text("PREVIEW BUILD  ·  NETWORK FEATURES NOT CONNECTED", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
     }
 }
 
@@ -511,7 +511,7 @@ private fun CircleContact(name: String, initials: String, tint: Color, own: Bool
 @Composable
 private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
-        modifier = Modifier.clip(CircleShape).clickable(onClick = onClick),
+        modifier = Modifier.heightIn(min = 44.dp).clip(CircleShape).clickable(onClick = onClick),
         color = if (selected) ForestDeep else SurfaceWhite,
         shape = CircleShape,
         border = androidx.compose.foundation.BorderStroke(0.8.dp, if (selected) ForestDeep else Line)
@@ -529,7 +529,7 @@ private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun HeaderAction(name: String, description: String, onClick: () -> Unit, selected: Boolean = false) {
     Surface(
-        modifier = Modifier.size(39.dp).clip(CircleShape).clickable(onClickLabel = description, onClick = onClick),
+        modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = description, onClick = onClick),
         color = if (selected) ForestDeep else SurfaceWhite,
         shape = CircleShape,
         border = if (selected) null else androidx.compose.foundation.BorderStroke(0.8.dp, Line)
