@@ -1205,12 +1205,11 @@ private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
                                 }
                                 Text(
                                     "Your conversations.\nWith room to continue.",
-                                    color = Color(0xFFF7F4EC),
-                                    fontFamily = FontFamily.Serif,
-                                    fontSize = 34.sp,
+                                    color = Ink,
+                                    fontSize = 32.sp,
                                     lineHeight = 39.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = (-0.5).sp
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = (-0.35).sp
                                 )
                                 Text(
                                     "A quieter place for the people, ideas and files you want to keep close.",
