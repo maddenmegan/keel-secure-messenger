@@ -172,7 +172,8 @@ The first-run experience introduces KEEL before asking for account details. It s
 ### Privacy constraints
 - The current build is a design preview: only dummy values should be entered.
 - Username and phone validation happens locally in memory only.
-- No OTP is sent, username is not reserved, account is not registered, and entered values are not persisted.
+- A non-sensitive local preference remembers that the welcome screen was dismissed; username and phone values are never saved.
+- No OTP is sent, username is not reserved, and account is not registered.
 - No password or recovery secret is requested in the preview.
 - The real recovery flow is a Milestone 08 dependency; onboarding must not imply that a recovery key is already generated.
 - Phone discovery defaults off. A future real implementation must enforce this choice server-side before showing account discovery as available.
