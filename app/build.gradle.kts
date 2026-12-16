@@ -21,7 +21,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug.ui"
+            applicationIdSuffix = ".debug.ui.v2"
             versionNameSuffix = "-debug"
         }
         release {
