@@ -1107,6 +1107,17 @@ internal fun isValidKeelPhone(value: String): Boolean {
     return Regex("^\\+[1-9][0-9]{7,14}$").matches(value.trim())
 }
 
+internal fun shouldRetainKeelPhoneDiscoveryConsent(
+    previousPhone: String,
+    nextPhone: String,
+    currentlyAllowed: Boolean
+): Boolean {
+    return currentlyAllowed &&
+        previousPhone.trim() == nextPhone.trim() &&
+        nextPhone.isNotBlank() &&
+        isValidKeelPhone(nextPhone)
+}
+
 internal fun maskKeelPhone(value: String): String {
     val trimmed = value.trim()
     if (trimmed.isBlank()) return "Not linked"
@@ -1323,10 +1334,13 @@ private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
                                 OutlinedTextField(
                                     value = phone,
                                     onValueChange = {
-                                        phone = it.filter { char -> char.isDigit() || char == '+' }.take(20)
-                                        if (phone.isBlank() || !isValidKeelPhone(phone)) {
-                                            allowPhoneDiscovery = false
-                                        }
+                                        val nextPhone = it.filter { char -> char.isDigit() || char == '+' }.take(20)
+                                        allowPhoneDiscovery = shouldRetainKeelPhoneDiscoveryConsent(
+                                            previousPhone = phone,
+                                            nextPhone = nextPhone,
+                                            currentlyAllowed = allowPhoneDiscovery
+                                        )
+                                        phone = nextPhone
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
