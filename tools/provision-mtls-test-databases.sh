@@ -100,10 +100,11 @@ fi
 # authority once; subsequent per-database/runtime URLs use shell interpolation
 # because all generated role names and passwords are URL-safe ASCII.
 ADMIN_SCHEME="${ADMIN_URL%%://*}"
-# The parsed URL authority includes the admin username. Migration-owner DSNs
-# must use only the validated host and port, otherwise admin userinfo is
-# accidentally appended to the migration password and SCRAM auth fails.
-ADMIN_AUTHORITY="${PGPASS_HOST}:${PGPASS_PORT}"
+# Preserve the original validated admin user@host authority for psql connections.
+ADMIN_AUTHORITY="${ADMIN_URL#*://}"
+ADMIN_AUTHORITY="${ADMIN_AUTHORITY%%/*}"
+# Migration-owner URLs must use host:port only; they provide their own userinfo.
+MIGRATION_HOSTPORT="${PGPASS_HOST}:${PGPASS_PORT}"
 if [[ "$ADMIN_URL" == *\?* ]]; then
   ADMIN_QUERY="?${ADMIN_URL#*\?}"
 else
@@ -280,7 +281,7 @@ make_url() {
   if [[ -n "$password" ]]; then
     credentials="$user:$password"
   fi
-  printf '%s://%s@%s/%s%s\n' "$ADMIN_SCHEME" "$credentials" "$ADMIN_AUTHORITY" "$database" "$ADMIN_QUERY"
+  printf '%s://%s@%s/%s%s\n' "$ADMIN_SCHEME" "$credentials" "$MIGRATION_HOSTPORT" "$database" "$ADMIN_QUERY"
 }
 
 EA_MIGRATION_URL="$(make_url "${OWNERS[0]}" "${PASSWORDS[0]}" "${DBS[0]}")"

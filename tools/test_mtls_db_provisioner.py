@@ -306,9 +306,10 @@ def main() -> int:
             "admin psql options must precede the positional connection URI and disable interactive prompts")
     require('psql_admin_db "$db"' in script and "admin_url_for_database" in script,
             "per-database admin operations must use a database-specific connection URI")
-    require('ADMIN_AUTHORITY="${PGPASS_HOST}:${PGPASS_PORT}"' in script
-            and 'ADMIN_AUTHORITY="${ADMIN_URL#*://}"' not in script,
-            "migration DSNs must construct authority from validated host/port, excluding admin userinfo")
+    require('ADMIN_AUTHORITY="${ADMIN_URL#*://}"' in script
+            and 'MIGRATION_HOSTPORT="${PGPASS_HOST}:${PGPASS_PORT}"' in script
+            and '"$MIGRATION_HOSTPORT" "$database" "$ADMIN_QUERY"' in script,
+            "admin psql URLs must retain their user while migration DSNs use host/port without admin userinfo")
     require('PGPASSFILE="$ADMIN_PGPASSFILE" psql' in script and 'ADMIN_URL_INPUT="$ADMIN_URL_INPUT" python3' in script,
             "admin authentication is not isolated to a private password file")
     require('if [[ "${PGPASSWORD+x}" == "x" ]]' in script and 'unset PGPASSWORD' in script and 'u.password is not None' in script and 'read -r -s ADMIN_PASSWORD < /dev/tty' in script,
