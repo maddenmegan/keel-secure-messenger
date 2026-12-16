@@ -571,7 +571,7 @@ func (w *SQLWitness) LatestCheckpointContext(ctx context.Context, accountID stri
 	// LockReadTx already holds the shared global-log advisory lock. All account
 	// mutations acquire its exclusive counterpart before touching this row.
 	err = tx.QueryRowContext(ctx, `SELECT root_public_key, bootstrap_event_id, attestation_digest, last_envelope_version, last_payload_digest
-		FROM public.keel_witness_accounts WHERE account_id = $1`).
+		FROM public.keel_witness_accounts WHERE account_id = $1`, accountID).
 		Scan(&rootPublicKey, &bootstrapEventID, &attestationBytes, &version, &payloadDigest)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Checkpoint{}, ErrNotRegistered

@@ -245,6 +245,7 @@ func createRestrictedRuntimeDatabase(t *testing.T, ctx context.Context, adminDB 
 		_, _ = adminDB.ExecContext(context.Background(), `ALTER TABLE public.keel_account_anchor_history OWNER TO CURRENT_USER`)
 		_, _ = adminDB.ExecContext(context.Background(), `ALTER TABLE public.keel_account_anchor_schema_migrations OWNER TO CURRENT_USER`)
 		_, _ = adminDB.ExecContext(context.Background(), `ALTER FUNCTION public.keel_account_anchor_history_immutable() OWNER TO CURRENT_USER`)
+		_, _ = adminDB.ExecContext(context.Background(), `DROP OWNED BY `+runtimeRole)
 		_, _ = adminDB.ExecContext(context.Background(), `DROP ROLE IF EXISTS `+runtimeRole)
 		_, _ = adminDB.ExecContext(context.Background(), `DROP ROLE IF EXISTS `+ownerRole)
 	}

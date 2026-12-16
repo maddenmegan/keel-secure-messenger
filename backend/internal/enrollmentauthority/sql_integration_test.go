@@ -196,6 +196,7 @@ func createRestrictedEnrollmentRuntimeDB(t *testing.T, ctx context.Context, admi
 	cleanup := func() {
 		_, _ = adminDB.ExecContext(context.Background(), `ALTER TABLE public.keel_enrollment_reservations OWNER TO CURRENT_USER`)
 		_, _ = adminDB.ExecContext(context.Background(), `ALTER TABLE public.keel_enrollment_schema_migrations OWNER TO CURRENT_USER`)
+		_, _ = adminDB.ExecContext(context.Background(), `DROP OWNED BY `+runtimeRole)
 		_, _ = adminDB.ExecContext(context.Background(), `DROP ROLE IF EXISTS `+runtimeRole)
 		_, _ = adminDB.ExecContext(context.Background(), `DROP ROLE IF EXISTS `+ownerRole)
 	}

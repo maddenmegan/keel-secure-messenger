@@ -237,7 +237,8 @@ PY_PASSWORDS
 )
 [[ ${#PASSWORDS[@]} -eq 8 ]] || die "could not generate database credentials"
 for i in 0 1 2 3; do
-  append_pgpass_entry "${DBS[$i]}" "${OWNERS[$i]}" "${PASSWORDS[$((i * 2))]}"
+  # Go receives migration-owner credentials only through the dedicated DSN.
+  # The private psql password file stores psql admin and runtime logins only.
   append_pgpass_entry "${DBS[$i]}" "${RUNTIMES[$i]}" "${PASSWORDS[$((i * 2 + 1))]}"
 done
 

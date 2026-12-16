@@ -184,7 +184,12 @@ class RecoveryKitSetupSession internal constructor(
             var index = 0
             for (word in mnemonic) {
                 if (index == position) {
-                    found = candidate.contentEquals(word)
+                    val expected = word.toCharArray()
+                    try {
+                        found = candidate.contentEquals(expected)
+                    } finally {
+                        expected.fill(0.toChar())
+                    }
                     break
                 }
                 index++
