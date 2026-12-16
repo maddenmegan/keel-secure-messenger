@@ -73,3 +73,7 @@ Text colours are chosen for readable contrast on the primary light surfaces. The
 2. Refine empty, loading, error and long-content states from that real-device pass.
 3. Add dedicated conversation detail, safety-number verification and device-management layouts as their real M08 services become available.
 4. Connect the archive screens only when the M09 storage and restore API is ready.
+
+## Preview installation
+
+The redesigned Debug variant uses the separate application ID `org.keel.messenger.debug.ui` (label: **KEEL Design Preview**). It is intended to install alongside the earlier `org.keel.messenger.debug` preview so the old installation and its device-local Vault data are not overwritten or removed during this UI review.
