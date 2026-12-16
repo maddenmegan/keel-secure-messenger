@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +45,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -287,72 +293,148 @@ private fun KeelRoot() {
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = CanvasBg) {
-        Scaffold(
-            containerColor = CanvasBg,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            bottomBar = {
-                if (activeConversation == null) {
-                    NavigationBar(
-                        containerColor = SurfaceWhite,
-                        tonalElevation = 0.dp,
-                        modifier = Modifier.border(width = 0.7.dp, color = Line)
-                    ) {
-                        KeelTab.values().forEach { tab ->
-                            NavigationBarItem(
-                                selected = selectedTab == tab,
-                                onClick = { selectedTab = tab },
-                                icon = {
-                                    KeelIcon(
-                                        name = tab.icon,
-                                        tint = if (selectedTab == tab) Forest else Muted,
-                                        size = 22.dp
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWide = maxWidth >= 600.dp
+            val isExpanded = maxWidth >= 840.dp
+
+            Scaffold(
+                containerColor = CanvasBg,
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                bottomBar = {
+                    if (!isWide && activeConversation == null) {
+                        NavigationBar(
+                            containerColor = SurfaceWhite,
+                            tonalElevation = 0.dp,
+                            modifier = Modifier.border(width = 0.7.dp, color = Line)
+                        ) {
+                            KeelTab.values().forEach { tab ->
+                                NavigationBarItem(
+                                    selected = selectedTab == tab,
+                                    onClick = {
+                                        selectedTab = tab
+                                        activeConversation = null
+                                    },
+                                    icon = {
+                                        KeelIcon(
+                                            name = tab.icon,
+                                            tint = if (selectedTab == tab) Forest else Muted,
+                                            size = 22.dp
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = tab.label,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (selectedTab == tab) FontWeight.SemiBold else FontWeight.Medium,
+                                            letterSpacing = 0.1.sp
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Forest,
+                                        selectedTextColor = Forest,
+                                        indicatorColor = ForestSoft,
+                                        unselectedIconColor = Muted,
+                                        unselectedTextColor = Muted
                                     )
-                                },
-                                label = {
-                                    Text(
-                                        text = tab.label,
-                                        fontSize = 10.sp,
-                                        fontWeight = if (selectedTab == tab) FontWeight.SemiBold else FontWeight.Medium,
-                                        letterSpacing = 0.1.sp
-                                    )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Forest,
-                                    selectedTextColor = Forest,
-                                    indicatorColor = ForestSoft,
-                                    unselectedIconColor = Muted,
-                                    unselectedTextColor = Muted
                                 )
-                            )
+                            }
                         }
                     }
                 }
-            }
-        ) { padding ->
-            Box(
-                modifier = Modifier.padding(padding).statusBarsPadding().imePadding()
-                    .then(if (activeConversation != null) Modifier.navigationBarsPadding() else Modifier)
-                    .fillMaxSize()
-            ) {
-                if (activeConversation != null) {
-                    ChatPreviewScreen(
-                        conversation = activeConversation!!,
-                        onBack = { activeConversation = null },
-                        onFeature = { featureNotice = it }
-                    )
-                } else {
-                    when (selectedTab) {
-                        KeelTab.CHATS -> InboxScreen(
-                            onConversationClick = { activeConversation = it },
-                            onNewChat = { showNewChat = true }
-                        )
-                        KeelTab.SPACES -> SpacesScreen(
-                            onFeature = { featureNotice = it }
-                        )
-                        KeelTab.VAULT -> VaultScreen()
-                        KeelTab.PROFILE -> AccountScreen(
-                            onFeature = { featureNotice = it }
-                        )
+            ) { padding ->
+                Row(
+                    modifier = Modifier.padding(padding).statusBarsPadding().imePadding()
+                        .then(if (isWide) Modifier.navigationBarsPadding() else Modifier)
+                        .fillMaxSize()
+                ) {
+                    if (isWide) {
+                        NavigationRail(
+                            containerColor = SurfaceWhite,
+                            contentColor = Ink,
+                            modifier = Modifier.border(width = 0.7.dp, color = Line)
+                        ) {
+                            KeelTab.values().forEach { tab ->
+                                NavigationRailItem(
+                                    selected = selectedTab == tab,
+                                    onClick = {
+                                        selectedTab = tab
+                                        activeConversation = null
+                                    },
+                                    icon = {
+                                        KeelIcon(
+                                            name = tab.icon,
+                                            tint = if (selectedTab == tab) Forest else Muted,
+                                            size = 22.dp
+                                        )
+                                    },
+                                    label = { Text(tab.label, fontSize = 10.sp) },
+                                    alwaysShowLabel = true,
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = Forest,
+                                        selectedTextColor = Forest,
+                                        indicatorColor = ForestSoft,
+                                        unselectedIconColor = Muted,
+                                        unselectedTextColor = Muted
+                                    )
+                                )
+                            }
+                        }
+                    }
+
+                    if (isExpanded && selectedTab == KeelTab.CHATS) {
+                        Row(modifier = Modifier.weight(1f).fillMaxSize()) {
+                            Box(modifier = Modifier.width(380.dp).fillMaxSize()) {
+                                InboxScreen(
+                                    onConversationClick = { activeConversation = it },
+                                    onNewChat = { showNewChat = true }
+                                )
+                            }
+                            VerticalDivider(
+                                modifier = Modifier.fillMaxSize(),
+                                color = Line,
+                                thickness = 0.8.dp
+                            )
+                            Box(
+                                modifier = Modifier.weight(1f).fillMaxSize()
+                                    .background(ChatCanvas)
+                            ) {
+                                val selected = activeConversation
+                                if (selected != null) {
+                                    ChatPreviewScreen(
+                                        conversation = selected,
+                                        onBack = { activeConversation = null },
+                                        onFeature = { featureNotice = it },
+                                        showBackButton = false
+                                    )
+                                } else {
+                                    WideChatEmptyState()
+                                }
+                            }
+                        }
+                    } else {
+                        Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                            if (activeConversation != null) {
+                                ChatPreviewScreen(
+                                    conversation = activeConversation!!,
+                                    onBack = { activeConversation = null },
+                                    onFeature = { featureNotice = it }
+                                )
+                            } else {
+                                when (selectedTab) {
+                                    KeelTab.CHATS -> InboxScreen(
+                                        onConversationClick = { activeConversation = it },
+                                        onNewChat = { showNewChat = true }
+                                    )
+                                    KeelTab.SPACES -> SpacesScreen(
+                                        onFeature = { featureNotice = it }
+                                    )
+                                    KeelTab.VAULT -> VaultScreen()
+                                    KeelTab.PROFILE -> AccountScreen(
+                                        onFeature = { featureNotice = it }
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1101,10 +1183,40 @@ private fun InfoLine(label: String, value: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun WideChatEmptyState() {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier.size(76.dp).clip(RoundedCornerShape(24.dp)).background(ForestDeep),
+            contentAlignment = Alignment.Center
+        ) {
+            KeelMark()
+        }
+        Spacer(Modifier.height(22.dp))
+        Text("A quieter kind of connection.", color = Ink, fontFamily = FontFamily.Serif, fontSize = 25.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(7.dp))
+        Text("Choose a conversation to bring it into view. Your private circle stays here, side by side.", color = Muted, fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            repeat(3) { index ->
+                Box(
+                    modifier = Modifier.size(if (index == 1) 7.dp else 5.dp)
+                        .clip(CircleShape).background(if (index == 1) Forest else Sage)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ChatPreviewScreen(
     conversation: Conversation,
     onBack: () -> Unit,
-    onFeature: (String) -> Unit
+    onFeature: (String) -> Unit,
+    showBackButton: Boolean = true
 ) {
     val messages = remember(conversation.id) {
         mutableStateListOf(
@@ -1131,7 +1243,7 @@ private fun ChatPreviewScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                HeaderAction("back", "Back to chats", onBack)
+                if (showBackButton) HeaderAction("back", "Back to chats", onBack)
                 Avatar(conversation.initials, conversation.tint, 39.dp, conversation.verified)
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(conversation.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
