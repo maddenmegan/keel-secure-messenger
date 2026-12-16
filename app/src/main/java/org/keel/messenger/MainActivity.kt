@@ -379,10 +379,10 @@ private fun InboxScreen(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             KeelWordmark()
             Spacer(Modifier.weight(1f))
-            HeaderAction("search", "Search conversations") {
+            HeaderAction("search", "Search conversations", onClick = {
                 searchVisible = !searchVisible
                 if (!searchVisible) search = ""
-            }
+            })
             Spacer(Modifier.width(7.dp))
             HeaderAction("plus", "New conversation", onNewChat, selected = true)
         }
@@ -598,9 +598,9 @@ private fun SpacesScreen(onFeature: (String) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             KeelWordmark()
             Spacer(Modifier.weight(1f))
-            HeaderAction("plus", "Create a space") {
+            HeaderAction("plus", "Create a space", onClick = {
                 onFeature("Space creation will connect to account and group APIs during the integration phase. The cards shown here are sample workspaces.")
-            }
+            })
         }
         PageHeading("Beyond the conversation", "Spaces", "Shared rooms for the projects, people and plans you care about.")
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -950,12 +950,12 @@ private fun ChatPreviewScreen(
                     Text(conversation.name, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Text(if (conversation.group) conversation.handle + " · SAMPLE GROUP" else conversation.handle + " · SAMPLE CONTACT", color = Muted, fontSize = 8.sp, letterSpacing = 0.2.sp)
                 }
-                HeaderAction("phone", "Voice call preview") {
+                HeaderAction("phone", "Voice call preview", onClick = {
                     onFeature("Voice and video calls are not connected in this build.")
-                }
-                HeaderAction("more", "Conversation options") {
+                })
+                HeaderAction("more", "Conversation options", onClick = {
                     onFeature("Conversation details, trusted-device verification and safety controls will be connected with the real account and messaging services.")
-                }
+                })
             }
         }
 
@@ -986,7 +986,7 @@ private fun ChatPreviewScreen(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                HeaderAction("plus", "Attachment options") { showAttachNotice = true }
+                HeaderAction("plus", "Attachment options", onClick = { showAttachNotice = true })
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it.take(4000) },
@@ -1013,7 +1013,7 @@ private fun ChatPreviewScreen(
                         cursorColor = Forest
                     )
                 )
-                HeaderAction(if (draft.isBlank()) "mic" else "send", if (draft.isBlank()) "Voice message preview" else "Add local preview message") {
+                HeaderAction(if (draft.isBlank()) "mic" else "send", if (draft.isBlank()) "Voice message preview" else "Add local preview message", onClick = {
                     if (draft.isBlank()) {
                         onFeature("Voice-message recording will be connected after the real message transport and media pipeline are ready.")
                     } else {
@@ -1021,7 +1021,7 @@ private fun ChatPreviewScreen(
                         draft = ""
                         focusManager.clearFocus()
                     }
-                }
+                })
             }
         }
     }
