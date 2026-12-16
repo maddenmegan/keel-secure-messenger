@@ -287,7 +287,13 @@ private fun KeelTheme(content: @Composable () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KeelRoot() {
-    var showOnboarding by remember { mutableStateOf(true) }
+    val appContext = LocalContext.current.applicationContext
+    val previewPreferences = remember(appContext) {
+        appContext.getSharedPreferences("keel_preview", android.content.Context.MODE_PRIVATE)
+    }
+    var showOnboarding by remember {
+        mutableStateOf(!previewPreferences.getBoolean("onboarding_dismissed", false))
+    }
     var onboardingEntryStep by remember { mutableStateOf(0) }
     var selectedTab by remember { mutableStateOf(KeelTab.CHATS) }
     var activeConversation by remember { mutableStateOf<Conversation?>(null) }
@@ -315,6 +321,7 @@ private fun KeelRoot() {
         OnboardingScreen(
             initialStep = onboardingEntryStep,
             onExplore = {
+                previewPreferences.edit().putBoolean("onboarding_dismissed", true).apply()
                 showOnboarding = false
                 onboardingEntryStep = 0
             }
