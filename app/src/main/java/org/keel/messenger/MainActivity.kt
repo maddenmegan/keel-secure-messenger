@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -413,26 +414,35 @@ private fun KeelRoot() {
                             }
                         }
                     } else {
-                        Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                            if (activeConversation != null) {
-                                ChatPreviewScreen(
-                                    conversation = activeConversation!!,
-                                    onBack = { activeConversation = null },
-                                    onFeature = { featureNotice = it }
-                                )
-                            } else {
-                                when (selectedTab) {
-                                    KeelTab.CHATS -> InboxScreen(
-                                        onConversationClick = { activeConversation = it },
-                                        onNewChat = { showNewChat = true }
-                                    )
-                                    KeelTab.SPACES -> SpacesScreen(
+                        Box(
+                            modifier = Modifier.weight(1f).fillMaxSize(),
+                            contentAlignment = Alignment.TopCenter
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxHeight()
+                                    .widthIn(max = if (isWide) 760.dp else Dp.Unspecified)
+                                    .fillMaxWidth()
+                            ) {
+                                if (activeConversation != null) {
+                                    ChatPreviewScreen(
+                                        conversation = activeConversation!!,
+                                        onBack = { activeConversation = null },
                                         onFeature = { featureNotice = it }
                                     )
-                                    KeelTab.VAULT -> VaultScreen()
-                                    KeelTab.PROFILE -> AccountScreen(
-                                        onFeature = { featureNotice = it }
-                                    )
+                                } else {
+                                    when (selectedTab) {
+                                        KeelTab.CHATS -> InboxScreen(
+                                            onConversationClick = { activeConversation = it },
+                                            onNewChat = { showNewChat = true }
+                                        )
+                                        KeelTab.SPACES -> SpacesScreen(
+                                            onFeature = { featureNotice = it }
+                                        )
+                                        KeelTab.VAULT -> VaultScreen()
+                                        KeelTab.PROFILE -> AccountScreen(
+                                            onFeature = { featureNotice = it }
+                                        )
+                                    }
                                 }
                             }
                         }
