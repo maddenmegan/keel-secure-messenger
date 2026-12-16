@@ -1282,7 +1282,7 @@ private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
                         PageHeading(
                             "YOUR IDENTITY",
                             "One account. Two ways in.",
-                            "Use a username and, when you choose, link a phone number. Phone discovery starts off."
+                            "A linked phone can be a second sign-in route. People cannot find you by phone unless you enable discovery."
                         )
                         Surface(
                             color = SurfaceWhite,
