@@ -54,6 +54,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
@@ -286,6 +287,8 @@ private fun KeelTheme(content: @Composable () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KeelRoot() {
+    var showOnboarding by remember { mutableStateOf(true) }
+    var onboardingEntryStep by remember { mutableStateOf(0) }
     var selectedTab by remember { mutableStateOf(KeelTab.CHATS) }
     var activeConversation by remember { mutableStateOf<Conversation?>(null) }
     var showNewChat by remember { mutableStateOf(false) }
@@ -308,6 +311,15 @@ private fun KeelRoot() {
         activeConversation = null
     }
 
+    if (showOnboarding) {
+        OnboardingScreen(
+            initialStep = onboardingEntryStep,
+            onExplore = {
+                showOnboarding = false
+                onboardingEntryStep = 0
+            }
+        )
+    } else {
     Surface(modifier = Modifier.fillMaxSize(), color = CanvasBg) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val windowMode = resolveKeelWindowMode(maxWidth.value.toInt())
@@ -455,7 +467,11 @@ private fun KeelRoot() {
                                         )
                                         KeelTab.VAULT -> VaultScreen()
                                         KeelTab.PROFILE -> AccountScreen(
-                                            onFeature = { featureNotice = it }
+                                            onFeature = { featureNotice = it },
+                                            onAccountSetup = {
+                                                onboardingEntryStep = 1
+                                                showOnboarding = true
+                                            }
                                         )
                                     }
                                 }
@@ -465,6 +481,7 @@ private fun KeelRoot() {
                 }
             }
         }
+    }
     }
 
     if (showNewChat) {
@@ -1070,8 +1087,376 @@ private fun VaultScreen() {
     }
 }
 
+internal fun normalizeKeelUsername(value: String): String =
+    value.trim().removePrefix("@").lowercase()
+
+internal fun isValidKeelUsername(value: String): Boolean {
+    val normalized = normalizeKeelUsername(value)
+    return Regex("^[a-z][a-z0-9_.]{2,23}$").matches(normalized)
+}
+
+internal fun isValidKeelPhone(value: String): Boolean {
+    if (value.isBlank()) return true
+    return Regex("^\\+[1-9][0-9]{7,14}$").matches(value.trim())
+}
+
+internal fun maskKeelPhone(value: String): String {
+    val trimmed = value.trim()
+    if (trimmed.isBlank()) return "Not linked"
+    if (!isValidKeelPhone(trimmed)) return "Invalid preview number"
+    val visibleDigits = trimmed.takeLast(4)
+    val hiddenCount = (trimmed.length - visibleDigits.length - 1).coerceAtLeast(6)
+    return "+" + "•".repeat(hiddenCount) + visibleDigits
+}
+
 @Composable
-private fun AccountScreen(onFeature: (String) -> Unit) {
+private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
+    var step by remember { mutableStateOf(initialStep.coerceIn(0, 2)) }
+    var username by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var allowPhoneDiscovery by remember { mutableStateOf(false) }
+    var attemptedContinue by remember { mutableStateOf(false) }
+
+    val normalizedUsername = normalizeKeelUsername(username)
+    val usernameValid = isValidKeelUsername(username)
+    val phoneValid = isValidKeelPhone(phone)
+    val canContinue = usernameValid && phoneValid
+
+    BackHandler {
+        if (step > 0) {
+            step -= 1
+            attemptedContinue = false
+        } else {
+            onExplore()
+        }
+    }
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(CanvasBg)
+            .statusBarsPadding().navigationBarsPadding().imePadding()
+    ) {
+        val wide = maxWidth >= 600.dp
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = if (wide) 32.dp else 22.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    KeelWordmark()
+                    Spacer(Modifier.weight(1f))
+                    if (step > 0) {
+                        TextButton(onClick = onExplore) {
+                            Text("Skip preview", color = Muted, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    repeat(3) { index ->
+                        Box(
+                            modifier = Modifier.weight(1f).height(3.dp)
+                                .clip(CircleShape)
+                                .background(if (index <= step) Forest else Line)
+                        )
+                    }
+                }
+
+                when (step) {
+                    0 -> {
+                        Surface(
+                            color = ForestDeep,
+                            shape = RoundedCornerShape(26.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(24.dp),
+                                verticalArrangement = Arrangement.spacedBy(18.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier.size(48.dp)
+                                            .clip(RoundedCornerShape(15.dp))
+                                            .background(Color(0xFF365C49)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        KeelMark()
+                                    }
+                                    Spacer(Modifier.width(10.dp))
+                                    Text("A DIFFERENT KIND OF PRIVATE", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.15.sp)
+                                }
+                                Text(
+                                    "Your conversations.\nWith room to continue.",
+                                    color = Color(0xFFF7F4EC),
+                                    fontFamily = FontFamily.Serif,
+                                    fontSize = 34.sp,
+                                    lineHeight = 39.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = (-0.5).sp
+                                )
+                                Text(
+                                    "A quieter place for the people, ideas and files you want to keep close.",
+                                    color = Color(0xFFCAD6CD),
+                                    fontSize = 14.sp,
+                                    lineHeight = 21.sp
+                                )
+                                Canvas(modifier = Modifier.fillMaxWidth().height(54.dp)) {
+                                    val y = size.height / 2f
+                                    val nodes = listOf(0.08f, 0.34f, 0.62f, 0.91f)
+                                    drawLine(
+                                        color = Color(0xFF8FA796),
+                                        start = androidx.compose.ui.geometry.Offset(size.width * nodes.first(), y),
+                                        end = androidx.compose.ui.geometry.Offset(size.width * nodes.last(), y),
+                                        strokeWidth = 1.5.dp.toPx(),
+                                        cap = StrokeCap.Round
+                                    )
+                                    nodes.forEachIndexed { index, x ->
+                                        drawCircle(
+                                            color = if (index == 0 || index == nodes.lastIndex) Color(0xFFC7A574) else Color(0xFFB9CDBE),
+                                            radius = if (index == 1 || index == 2) 4.dp.toPx() else 6.dp.toPx(),
+                                            center = androidx.compose.ui.geometry.Offset(size.width * x, y)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                KeelIcon("shield", Forest, 20.dp)
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("Privacy without the noise", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Clear controls. No fake trust signals.", color = Muted, fontSize = 12.sp)
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                KeelIcon("devices", Forest, 20.dp)
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("Designed for continuity", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("A future where changing devices does not mean losing your life in KEEL.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                }
+                            }
+                        }
+
+                        Button(
+                            onClick = { step = 1 },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = ForestDeep)
+                        ) {
+                            Text("PREVIEW ACCOUNT SETUP", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                        }
+                        TextButton(
+                            onClick = onExplore,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Explore KEEL first", color = Forest, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Text(
+                            "Design preview only · no account is created and no data leaves this device.",
+                            color = Muted,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    1 -> {
+                        PageHeading(
+                            "YOUR IDENTITY",
+                            "One account. Two ways in.",
+                            "Use a username and, when you choose, link a phone number. Phone discovery starts off."
+                        )
+                        Surface(
+                            color = SurfaceWhite,
+                            shape = RoundedCornerShape(19.dp),
+                            border = androidx.compose.foundation.BorderStroke(0.8.dp, Line),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(13.dp)
+                            ) {
+                                Text("KEEL USERNAME", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
+                                OutlinedTextField(
+                                    value = username,
+                                    onValueChange = { username = it.take(32) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    label = { Text("Choose a username") },
+                                    leadingIcon = { Text("@", color = Muted, fontWeight = FontWeight.SemiBold) },
+                                    supportingText = {
+                                        Text(
+                                            if (attemptedContinue && !usernameValid) "Use 3–24 letters, numbers, dots or underscores; start with a letter."
+                                            else "This is your public KEEL handle.",
+                                            color = if (attemptedContinue && !usernameValid) Clay else Muted
+                                        )
+                                    },
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = TextFieldDefaults.colors(
+                                        focusedContainerColor = CanvasBg,
+                                        unfocusedContainerColor = CanvasBg,
+                                        focusedIndicatorColor = Forest,
+                                        unfocusedIndicatorColor = Line
+                                    )
+                                )
+
+                                Text("PHONE NUMBER · OPTIONAL", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
+                                OutlinedTextField(
+                                    value = phone,
+                                    onValueChange = {
+                                        phone = it.filter { char -> char.isDigit() || char == '+' }.take(16)
+                                        if (phone.isBlank()) allowPhoneDiscovery = false
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    label = { Text("International format, e.g. +8801…") },
+                                    supportingText = {
+                                        Text(
+                                            when {
+                                                attemptedContinue && !phoneValid -> "Use international format, such as +8801712345678."
+                                                else -> "Linking a phone does not make it visible to other people."
+                                            },
+                                            color = if (attemptedContinue && !phoneValid) Clay else Muted
+                                        )
+                                    },
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = TextFieldDefaults.colors(
+                                        focusedContainerColor = CanvasBg,
+                                        unfocusedContainerColor = CanvasBg,
+                                        focusedIndicatorColor = Forest,
+                                        unfocusedIndicatorColor = Line
+                                    )
+                                )
+
+                                HorizontalDivider(color = Line, thickness = 0.7.dp)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text("Allow phone discovery", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            "Let people find you by phone number. Off by default.",
+                                            color = Muted,
+                                            fontSize = 11.sp,
+                                            lineHeight = 16.sp
+                                        )
+                                    }
+                                    Switch(
+                                        checked = allowPhoneDiscovery,
+                                        onCheckedChange = { allowPhoneDiscovery = it },
+                                        enabled = phoneValid && phone.isNotBlank()
+                                    )
+                                }
+                            }
+                        }
+
+                        Surface(
+                            color = Sand,
+                            shape = RoundedCornerShape(13.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                "Use sample details only. This preview checks formatting on this device; it does not reserve usernames, send an OTP, create an account or save these values.",
+                                color = Ink,
+                                fontSize = 12.sp,
+                                lineHeight = 18.sp,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                attemptedContinue = true
+                                if (canContinue) step = 2
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = ForestDeep)
+                        ) {
+                            Text("REVIEW PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                        }
+                        TextButton(onClick = onExplore, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text("Skip and explore KEEL", color = Forest)
+                        }
+                    }
+
+                    else -> {
+                        PageHeading(
+                            "IDENTITY PREVIEW",
+                            "You stay in control.",
+                            "Here is how your sample account identity would be presented."
+                        )
+                        Surface(
+                            color = ForestDeep,
+                            shape = RoundedCornerShape(19.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                                Text("KEEL IDENTITY", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
+                                Text("@$normalizedUsername", color = Color(0xFFF7F4EC), fontFamily = FontFamily.Serif, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                                InfoLine("Phone", maskKeelPhone(phone))
+                                InfoLine("Phone discovery", if (allowPhoneDiscovery && phone.isNotBlank()) "On" else "Off")
+                                Text("PREVIEW ONLY · NOT REGISTERED", color = Color(0xFFCAD6CD), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                            }
+                        }
+
+                        Surface(
+                            color = SurfaceWhite,
+                            shape = RoundedCornerShape(16.dp),
+                            border = androidx.compose.foundation.BorderStroke(0.8.dp, Line),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    KeelIcon("key", Forest, 18.dp)
+                                    Text("Why is recovery separate?", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                                Text(
+                                    "Your username or phone helps you identify and sign in to an account. A recovery key is a separate protection intended to help restore access to encrypted data if you lose a device. One does not replace the other.",
+                                    color = Muted,
+                                    fontSize = 12.sp,
+                                    lineHeight = 18.sp
+                                )
+                                Text(
+                                    "The real recovery flow belongs to Milestone 08. This preview does not create or store a recovery key.",
+                                    color = Clay,
+                                    fontSize = 11.sp,
+                                    lineHeight = 16.sp
+                                )
+                            }
+                        }
+
+                        Button(
+                            onClick = onExplore,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = ForestDeep)
+                        ) {
+                            Text("ENTER KEEL PREVIEW", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                        }
+                        TextButton(onClick = { step = 1 }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text("Edit sample identity", color = Forest)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountScreen(onFeature: (String) -> Unit, onAccountSetup: () -> Unit) {
     val context = LocalContext.current
     var deviceId by remember { mutableStateOf("Preparing local identity…") }
     var identityKeyStatus by remember { mutableStateOf("Checking Android Keystore…") }
@@ -1117,7 +1502,7 @@ private fun AccountScreen(onFeature: (String) -> Unit) {
                 Text("A private identity. Not just a number.", color = Color(0xFFF7F4EC), fontFamily = FontFamily.Serif, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
                 Text("Username and phone sign-in will be available through the real account flow. This preview does not create or register an account.", color = Color(0xFFCAD6CD), fontSize = 12.sp, lineHeight = 18.sp)
                 Button(
-                    onClick = { onFeature("Account creation and sign-in are not connected in this preview. Your details have not been sent or registered.") },
+                    onClick = onAccountSetup,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF7F4EC), contentColor = ForestDeep)
