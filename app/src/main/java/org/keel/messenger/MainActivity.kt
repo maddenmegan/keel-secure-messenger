@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -758,7 +759,7 @@ private fun CircleContact(
 @Composable
 private fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
-        modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Filter $label", onClick = onClick),
+        modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         color = if (selected) ForestDeep else SurfaceWhite,
         shape = CircleShape,
         border = androidx.compose.foundation.BorderStroke(0.8.dp, if (selected) ForestDeep else Line)
