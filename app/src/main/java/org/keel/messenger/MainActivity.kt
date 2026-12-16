@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -47,6 +48,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +66,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -76,19 +80,86 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val CanvasBg = Color(0xFFF4F2EB)
-private val SurfaceWhite = Color(0xFFFFFEFA)
-private val Ink = Color(0xFF202B27)
-private val Muted = Color(0xFF626A64)
-private val Line = Color(0xFFE6E3DA)
-private val Forest = Color(0xFF315B49)
-private val ForestDeep = Color(0xFF243F34)
-private val ForestSoft = Color(0xFFE8EFE9)
-private val Sage = Color(0xFF8FA796)
-private val Clay = Color(0xFF985A40)
-private val Sand = Color(0xFFF1E9DB)
-private val ChatCanvas = Color(0xFFF0EEE6)
-private val OutgoingBubble = Color(0xFFE3EEE5)
+private data class KeelPalette(
+    val canvas: Color,
+    val surface: Color,
+    val ink: Color,
+    val muted: Color,
+    val line: Color,
+    val forest: Color,
+    val forestDeep: Color,
+    val forestSoft: Color,
+    val sage: Color,
+    val clay: Color,
+    val sand: Color,
+    val chatCanvas: Color,
+    val outgoingBubble: Color,
+    val onPrimary: Color
+)
+
+private val LightKeelPalette = KeelPalette(
+    canvas = Color(0xFFF4F2EB),
+    surface = Color(0xFFFFFEFA),
+    ink = Color(0xFF202B27),
+    muted = Color(0xFF626A64),
+    line = Color(0xFFE6E3DA),
+    forest = Color(0xFF315B49),
+    forestDeep = Color(0xFF243F34),
+    forestSoft = Color(0xFFE8EFE9),
+    sage = Color(0xFF8FA796),
+    clay = Color(0xFF985A40),
+    sand = Color(0xFFF1E9DB),
+    chatCanvas = Color(0xFFF0EEE6),
+    outgoingBubble = Color(0xFFE3EEE5),
+    onPrimary = Color.White
+)
+
+private val DarkKeelPalette = KeelPalette(
+    canvas = Color(0xFF101A15),
+    surface = Color(0xFF1A2520),
+    ink = Color(0xFFE8EFEA),
+    muted = Color(0xFFB4C1B9),
+    line = Color(0xFF34443A),
+    forest = Color(0xFFA4C8AF),
+    forestDeep = Color(0xFF203B2F),
+    forestSoft = Color(0xFF293E33),
+    sage = Color(0xFF91AA99),
+    clay = Color(0xFFE0A485),
+    sand = Color(0xFF40382D),
+    chatCanvas = Color(0xFF121D17),
+    outgoingBubble = Color(0xFF294337),
+    onPrimary = Color(0xFF102018)
+)
+
+private val LocalKeelPalette = staticCompositionLocalOf { LightKeelPalette }
+
+private val CanvasBg: Color
+    @Composable get() = LocalKeelPalette.current.canvas
+private val SurfaceWhite: Color
+    @Composable get() = LocalKeelPalette.current.surface
+private val Ink: Color
+    @Composable get() = LocalKeelPalette.current.ink
+private val Muted: Color
+    @Composable get() = LocalKeelPalette.current.muted
+private val Line: Color
+    @Composable get() = LocalKeelPalette.current.line
+private val Forest: Color
+    @Composable get() = LocalKeelPalette.current.forest
+private val ForestDeep: Color
+    @Composable get() = LocalKeelPalette.current.forestDeep
+private val ForestSoft: Color
+    @Composable get() = LocalKeelPalette.current.forestSoft
+private val Sage: Color
+    @Composable get() = LocalKeelPalette.current.sage
+private val Clay: Color
+    @Composable get() = LocalKeelPalette.current.clay
+private val Sand: Color
+    @Composable get() = LocalKeelPalette.current.sand
+private val ChatCanvas: Color
+    @Composable get() = LocalKeelPalette.current.chatCanvas
+private val OutgoingBubble: Color
+    @Composable get() = LocalKeelPalette.current.outgoingBubble
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -153,20 +224,37 @@ private val demoSpaces = listOf(
 
 @Composable
 private fun KeelTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Forest,
-            onPrimary = Color.White,
-            background = CanvasBg,
-            onBackground = Ink,
-            surface = SurfaceWhite,
-            onSurface = Ink,
-            surfaceVariant = ForestSoft,
-            onSurfaceVariant = Muted,
-            outline = Line
-        ),
-        content = content
-    )
+    val darkTheme = isSystemInDarkTheme()
+    val palette = if (darkTheme) DarkKeelPalette else LightKeelPalette
+    val scheme = if (darkTheme) {
+        darkColorScheme(
+            primary = palette.forest,
+            onPrimary = palette.onPrimary,
+            background = palette.canvas,
+            onBackground = palette.ink,
+            surface = palette.surface,
+            onSurface = palette.ink,
+            surfaceVariant = palette.forestSoft,
+            onSurfaceVariant = palette.muted,
+            outline = palette.line
+        )
+    } else {
+        lightColorScheme(
+            primary = palette.forest,
+            onPrimary = palette.onPrimary,
+            background = palette.canvas,
+            onBackground = palette.ink,
+            surface = palette.surface,
+            onSurface = palette.ink,
+            surfaceVariant = palette.forestSoft,
+            onSurfaceVariant = palette.muted,
+            outline = palette.line
+        )
+    }
+
+    CompositionLocalProvider(LocalKeelPalette provides palette) {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
 }
 
 @Composable
@@ -335,7 +423,7 @@ private fun KeelWordmark() {
         }
         Text("KEEL", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 2.8.sp)
         Surface(color = Sand, shape = RoundedCornerShape(20.dp)) {
-            Text("PREVIEW", color = Color(0xFF795638), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
+            Text("PREVIEW", color = Color(0xFF795638), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
         }
     }
 }
@@ -354,12 +442,12 @@ private fun PageHeading(eyebrow: String, title: String, detail: String? = null) 
 @Composable
 private fun PreviewNotice() {
     Row(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(Color(0xFFEDE9E0)).padding(horizontal = 11.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(Sand).padding(horizontal = 11.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(Clay))
-        Text("PREVIEW BUILD  ·  NETWORK FEATURES NOT CONNECTED", color = Color(0xFF625F54), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.55.sp)
+        Text("PREVIEW BUILD  ·  NETWORK FEATURES NOT CONNECTED", color = Color(0xFF625F54), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.55.sp)
     }
 }
 
@@ -402,10 +490,10 @@ private fun InboxScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("YOUR PRIVATE NETWORK", color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+            Text("YOUR PRIVATE NETWORK", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text("Conversations", color = Ink, fontFamily = FontFamily.Serif, fontSize = 31.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.35).sp, modifier = Modifier.weight(1f))
-                Text("05 PEOPLE", color = Muted, fontSize = 9.sp, letterSpacing = 0.8.sp, modifier = Modifier.padding(bottom = 6.dp))
+                Text("05 PEOPLE", color = Muted, fontSize = 10.sp, letterSpacing = 0.8.sp, modifier = Modifier.padding(bottom = 6.dp))
             }
             Text("A quieter place for the people who matter.", color = Muted, fontSize = 13.sp)
         }
@@ -441,7 +529,7 @@ private fun InboxScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("YOUR CIRCLE", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.35.sp)
                 Spacer(Modifier.weight(1f))
-                Text("LOCAL PREVIEW", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                Text("LOCAL PREVIEW", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             }
             Box(modifier = Modifier.fillMaxWidth().height(77.dp)) {
                 Canvas(modifier = Modifier.fillMaxWidth().height(48.dp)) {
@@ -478,7 +566,7 @@ private fun InboxScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("MESSAGES", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                 Spacer(Modifier.weight(1f))
-                Text(filtered.size.toString().padStart(2, '0') + " THREADS", color = Muted, fontSize = 8.sp, letterSpacing = 0.8.sp)
+                Text(filtered.size.toString().padStart(2, '0') + " THREADS", color = Muted, fontSize = 10.sp, letterSpacing = 0.8.sp)
             }
             Surface(
                 color = SurfaceWhite,
@@ -595,7 +683,7 @@ private fun Avatar(initials: String, tint: Color, size: Dp, verified: Boolean = 
                 modifier = Modifier.align(Alignment.BottomEnd).size(11.dp).clip(CircleShape).background(Forest).border(1.2.dp, SurfaceWhite, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text("✓", color = Color.White, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                Text("✓", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -620,10 +708,10 @@ private fun ConversationRow(conversation: Conversation, onClick: () -> Unit) {
             Text(conversation.time, color = Muted, fontSize = 10.sp)
             if (conversation.unread > 0) {
                 Box(modifier = Modifier.clip(CircleShape).background(Forest).padding(horizontal = 6.dp, vertical = 3.dp)) {
-                    Text(conversation.unread.toString(), color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text(conversation.unread.toString(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             } else if (conversation.group) {
-                Text("GROUP", color = Muted, fontSize = 9.sp, letterSpacing = 0.7.sp)
+                Text("GROUP", color = Muted, fontSize = 10.sp, letterSpacing = 0.7.sp)
             }
         }
     }
@@ -647,7 +735,7 @@ private fun SpacesScreen(onFeature: (String) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("YOUR WORKSPACES", color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.15.sp)
             Spacer(Modifier.weight(1f))
-            Text("03 SAMPLE ROOMS", color = Muted, fontSize = 8.sp, letterSpacing = 0.7.sp)
+            Text("03 SAMPLE ROOMS", color = Muted, fontSize = 10.sp, letterSpacing = 0.7.sp)
         }
         demoSpaces.forEachIndexed { index, space ->
             SpaceCard(index + 1, space) {
@@ -696,14 +784,14 @@ private fun SpaceCard(index: Int, space: SpacePreview, onClick: () -> Unit) {
                         KeelIcon("document", Color(0xFFDCE9DF), 16.dp)
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("SAMPLE ACTIVITY", color = Color(0xFFB9CDBE), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                        Text("SAMPLE ACTIVITY", color = Color(0xFFB9CDBE), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
                         Text(space.sampleActivity, color = Color(0xFFF7F4EC), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("OPEN SPACE", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("PREVIEW WORKSPACE", color = Color(0xFFB9CDBE), fontSize = 9.sp, letterSpacing = 0.55.sp)
+                    Text("PREVIEW WORKSPACE", color = Color(0xFFB9CDBE), fontSize = 10.sp, letterSpacing = 0.55.sp)
                 }
             }
         } else {
@@ -718,7 +806,7 @@ private fun SpaceCard(index: Int, space: SpacePreview, onClick: () -> Unit) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(space.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     Text(space.sampleActivity, color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(space.members, color = space.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
+                    Text(space.members, color = space.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.65.sp)
                 }
                 KeelIcon("chevron", Muted, 17.dp)
             }
@@ -759,15 +847,15 @@ private fun VaultScreen() {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     KeelIcon("lock", Color(0xFFDCE9DF), 17.dp)
-                    Text("LOCAL ENCRYPTION", color = Color(0xFFDCE9DF), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                    Text("LOCAL ENCRYPTION", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                 }
                 Text("Your private notes stay sealed on this device.", color = Color(0xFFF7F4EC), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp, letterSpacing = (-0.35).sp)
-                Text("AES-256-GCM  ·  Android Keystore  ·  No cloud sync", color = Color(0xFFCAD6CD), fontSize = 9.sp)
+                Text("AES-256-GCM  ·  Android Keystore  ·  No cloud sync", color = Color(0xFFCAD6CD), fontSize = 10.sp)
             }
         }
         Surface(color = SurfaceWhite, shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(0.8.dp, Line), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("NEW PRIVATE NOTE", color = Forest, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                Text("NEW PRIVATE NOTE", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it.take(100) },
@@ -810,7 +898,7 @@ private fun VaultScreen() {
                     shape = RoundedCornerShape(11.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = ForestDeep, disabledContainerColor = Color(0xFFD9DED9))
                 ) {
-                    Text(if (saving) "SEALING NOTE…" else "SAVE PRIVATE NOTE", fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                    Text(if (saving) "SEALING NOTE…" else "SAVE PRIVATE NOTE", fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
                 }
             }
         }
@@ -820,7 +908,7 @@ private fun VaultScreen() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("YOUR NOTES", color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
             Spacer(Modifier.weight(1f))
-            Text(notes.size.toString() + " / 100", color = Muted, fontSize = 9.sp)
+            Text(notes.size.toString() + " / 100", color = Muted, fontSize = 10.sp)
         }
         when {
             loading -> Text("Opening encrypted vault…", color = Muted, fontSize = 11.sp)
@@ -855,7 +943,7 @@ private fun VaultScreen() {
                 }
             }
         }
-        Text("Vault is local-only in this build. Cloud archive, biometric gate and recovery are separate roadmap items.", color = Muted, fontSize = 9.sp, lineHeight = 14.sp)
+        Text("Vault is local-only in this build. Cloud archive, biometric gate and recovery are separate roadmap items.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
         PreviewNotice()
     }
 }
@@ -901,7 +989,7 @@ private fun AccountScreen(onFeature: (String) -> Unit) {
                     Text("ACCOUNT STATUS", color = Color(0xFFDCE9DF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
                     Spacer(Modifier.weight(1f))
                     Surface(color = Color(0xFF365C49), shape = CircleShape) {
-                        Text("NOT CONNECTED", color = Color(0xFFF7F4EC), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                        Text("NOT CONNECTED", color = Color(0xFFF7F4EC), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
                     }
                 }
                 Text("A private identity. Not just a number.", color = Color(0xFFF7F4EC), fontFamily = FontFamily.Serif, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
@@ -1051,18 +1139,18 @@ private fun ChatPreviewScreen(
             horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             KeelIcon("info", Color(0xFF8A6E4E), 14.dp)
-            Text("PREVIEW THREAD  ·  NOT END-TO-END ENCRYPTED", color = Color(0xFF625F54), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.45.sp)
+            Text("PREVIEW THREAD  ·  NOT END-TO-END ENCRYPTED", color = Color(0xFF625F54), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.45.sp)
         }
 
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(messageScrollState).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("TODAY", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Text("TODAY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             messages.forEach { message ->
                 MessageBubble(message)
             }
-            Text("Messages shown here are local preview content. Nothing has been sent.", color = Muted, fontSize = 8.sp, lineHeight = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp))
+            Text("Messages shown here are local preview content. Nothing has been sent.", color = Muted, fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp))
         }
 
         Surface(color = SurfaceWhite, shadowElevation = 2.dp) {
@@ -1187,7 +1275,7 @@ private fun MessageBubble(message: PreviewMessage) {
                     Text(message.time, color = Muted, fontSize = 10.sp)
                     if (message.outgoing) {
                         Spacer(Modifier.width(6.dp))
-                        Text("LOCAL", color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.45.sp)
+                        Text("LOCAL", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.45.sp)
                     }
                 }
             }
