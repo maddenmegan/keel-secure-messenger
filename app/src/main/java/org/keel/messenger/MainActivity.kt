@@ -184,6 +184,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+internal enum class KeelWindowMode {
+    COMPACT,
+    MEDIUM,
+    EXPANDED
+}
+
+internal fun resolveKeelWindowMode(widthDp: Int): KeelWindowMode = when {
+    widthDp >= 840 -> KeelWindowMode.EXPANDED
+    widthDp >= 600 -> KeelWindowMode.MEDIUM
+    else -> KeelWindowMode.COMPACT
+}
+
 private enum class KeelTab(val label: String, val icon: String) {
     CHATS("Chats", "chat"),
     SPACES("Spaces", "spaces"),
@@ -296,8 +308,9 @@ private fun KeelRoot() {
 
     Surface(modifier = Modifier.fillMaxSize(), color = CanvasBg) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isWide = maxWidth >= 600.dp
-            val isExpanded = maxWidth >= 840.dp
+            val windowMode = resolveKeelWindowMode(maxWidth.value.toInt())
+            val isWide = windowMode != KeelWindowMode.COMPACT
+            val isExpanded = windowMode == KeelWindowMode.EXPANDED
 
             Scaffold(
                 containerColor = CanvasBg,
