@@ -3,6 +3,7 @@ package org.keel.messenger
 import android.app.Activity
 import android.content.Context
 import android.os.Bundle
+import android.util.Base64
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -180,6 +181,14 @@ private val OnPrimary: Color
 
 
 private fun installKeelFontFamily(context: Context): FontFamily = runCatching {
+    val fontChunks = context.assets.list("fonts").orEmpty()
+        .filter { it.startsWith("intercom-app-fonts-") && it.endsWith(".b64") }
+        .sorted()
+    check(fontChunks.isNotEmpty()) { "Intercom font bundle is missing." }
+    val encodedArchive = fontChunks.joinToString("") { name ->
+        context.assets.open("fonts/$name").bufferedReader(Charsets.UTF_8).use { it.readText().trim() }
+    }
+    val archiveBytes = Base64.decode(encodedArchive, Base64.DEFAULT)
     val directory = context.getDir("keel_fonts", Context.MODE_PRIVATE)
     val fontFiles = mapOf(
         "Intercom_Light.otf" to java.io.File(directory, "intercom-light.otf"),
@@ -190,7 +199,7 @@ private fun installKeelFontFamily(context: Context): FontFamily = runCatching {
     )
     if (fontFiles.values.any { !it.exists() || it.length() == 0L }) {
         java.util.zip.ZipInputStream(
-            java.io.BufferedInputStream(context.assets.open("fonts/intercom-app-fonts.zip"))
+            java.io.ByteArrayInputStream(archiveBytes)
         ).use { archive ->
             var entry = archive.nextEntry
             while (entry != null) {
