@@ -3,7 +3,6 @@ package org.keel.messenger
 import android.app.Activity
 import android.content.Context
 import android.os.Bundle
-import android.util.Base64
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -181,30 +180,44 @@ private val OnPrimary: Color
 
 
 private fun installKeelFontFamily(context: Context): FontFamily = runCatching {
-    val json = context.assets.open("fonts/intercom-fonts.json")
-        .bufferedReader(Charsets.UTF_8)
-        .use { org.json.JSONObject(it.readText()) }
     val directory = context.getDir("keel_fonts", Context.MODE_PRIVATE)
-    fun fontFile(key: String): java.io.File {
-        val target = java.io.File(directory, "intercom-$key.otf")
-        if (!target.exists() || target.length() == 0L) {
-            val bytes = Base64.decode(json.getString(key), Base64.DEFAULT)
-            val temporary = java.io.File(directory, target.name + ".tmp")
-            java.io.FileOutputStream(temporary).use { stream ->
-                stream.write(bytes)
-                stream.fd.sync()
+    val fontFiles = mapOf(
+        "Intercom_Light.otf" to java.io.File(directory, "intercom-light.otf"),
+        "Intercom_Regular.otf" to java.io.File(directory, "intercom-regular.otf"),
+        "Intercom_Medium.otf" to java.io.File(directory, "intercom-medium.otf"),
+        "Intercom_Semibold.otf" to java.io.File(directory, "intercom-semibold.otf"),
+        "Intercom_Bold.otf" to java.io.File(directory, "intercom-bold.otf")
+    )
+    if (fontFiles.values.any { !it.exists() || it.length() == 0L }) {
+        java.util.zip.ZipInputStream(
+            java.io.BufferedInputStream(context.assets.open("fonts/intercom-app-fonts.zip"))
+        ).use { archive ->
+            var entry = archive.nextEntry
+            while (entry != null) {
+                val target = fontFiles[entry.name]
+                if (target != null && !entry.isDirectory) {
+                    val temporary = java.io.File(directory, target.name + ".tmp")
+                    java.io.FileOutputStream(temporary).use { output ->
+                        archive.copyTo(output)
+                        output.fd.sync()
+                    }
+                    if (target.exists()) target.delete()
+                    check(temporary.renameTo(target)) { "Could not install ${entry.name}." }
+                }
+                archive.closeEntry()
+                entry = archive.nextEntry
             }
-            if (target.exists()) target.delete()
-            check(temporary.renameTo(target)) { "Could not install the $key font file." }
         }
-        return target
+    }
+    check(fontFiles.values.all { it.exists() && it.length() > 0L }) {
+        "The Intercom font bundle is incomplete."
     }
     FontFamily(
-        Font(fontFile("light"), FontWeight.Light),
-        Font(fontFile("regular"), FontWeight.Normal),
-        Font(fontFile("medium"), FontWeight.Medium),
-        Font(fontFile("semibold"), FontWeight.SemiBold),
-        Font(fontFile("bold"), FontWeight.Bold)
+        Font(fontFiles.getValue("Intercom_Light.otf"), FontWeight.Light),
+        Font(fontFiles.getValue("Intercom_Regular.otf"), FontWeight.Normal),
+        Font(fontFiles.getValue("Intercom_Medium.otf"), FontWeight.Medium),
+        Font(fontFiles.getValue("Intercom_Semibold.otf"), FontWeight.SemiBold),
+        Font(fontFiles.getValue("Intercom_Bold.otf"), FontWeight.Bold)
     )
 }.getOrElse {
     FontFamily.Default
