@@ -181,12 +181,12 @@ private val OnPrimary: Color
 
 
 private fun installKeelFontFamily(context: Context): FontFamily = runCatching {
-    val json = context.assets.open("fonts/hind-siliguri-fonts.json")
+    val json = context.assets.open("fonts/intercom-fonts.json")
         .bufferedReader(Charsets.UTF_8)
         .use { org.json.JSONObject(it.readText()) }
     val directory = context.getDir("keel_fonts", Context.MODE_PRIVATE)
     fun fontFile(key: String): java.io.File {
-        val target = java.io.File(directory, "hind-siliguri-$key.ttf")
+        val target = java.io.File(directory, "intercom-$key.otf")
         if (!target.exists() || target.length() == 0L) {
             val bytes = Base64.decode(json.getString(key), Base64.DEFAULT)
             val temporary = java.io.File(directory, target.name + ".tmp")
@@ -200,6 +200,7 @@ private fun installKeelFontFamily(context: Context): FontFamily = runCatching {
         return target
     }
     FontFamily(
+        Font(fontFile("light"), FontWeight.Light),
         Font(fontFile("regular"), FontWeight.Normal),
         Font(fontFile("medium"), FontWeight.Medium),
         Font(fontFile("semibold"), FontWeight.SemiBold),
@@ -1217,11 +1218,12 @@ private fun OnboardingScreen(initialStep: Int, onExplore: () -> Unit) {
                                     fontSize = 14.sp,
                                     lineHeight = 21.sp
                                 )
+                                val welcomeLineColor = Sage
                                 Canvas(modifier = Modifier.fillMaxWidth().height(54.dp)) {
                                     val y = size.height / 2f
                                     val nodes = listOf(0.08f, 0.34f, 0.62f, 0.91f)
                                     drawLine(
-                                        color = Sage,
+                                        color = welcomeLineColor,
                                         start = androidx.compose.ui.geometry.Offset(size.width * nodes.first(), y),
                                         end = androidx.compose.ui.geometry.Offset(size.width * nodes.last(), y),
                                         strokeWidth = 1.5.dp.toPx(),
