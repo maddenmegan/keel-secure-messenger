@@ -4,14 +4,14 @@
 
 ## Typography
 
-The application uses the **Intercom** font family supplied by the client. The user confirms the font was purchased and that permission was granted for use in KEEL. Five upright OTF weights are included: Light 300, Regular 400, Medium 500, Semibold 600 and Bold 700. The original OTF files are preserved in the app bundle.
+The app uses the client's **Intercom** font family. The user confirms the font was client-purchased and that permission was granted for KEEL. Five upright weights are bundled: Light 300, Regular 400, Medium 500, Semibold 600 and Bold 700.
 
-Intercom has no Bengali glyph coverage. Latin UI content uses Intercom; Bengali characters use Android's system Bengali fallback until a dedicated Bengali family is selected. The OTF archive is bundled locally and extracted into app-private storage on first launch. Font loading requires no network access. If installation fails, the app falls back to Android's default font family instead of blocking launch.
+To keep the preview bundle lean, the current OTF assets contain the 95 printable ASCII characters (U+0020–U+007E) from those five weights. English UI text uses Intercom through Material typography. Bengali and non-ASCII Latin characters fall back to Android's system font until broader glyph coverage is added. The five-weight archive is bundled offline and extracted into app-private storage on first launch. No network font download is used. If font installation fails, the app falls back to Android's default font family rather than blocking launch.
 
 ## Visual changes
 
 - Replaced the warm parchment / dark-forest presentation palette with a cleaner neutral canvas, white content surfaces and a restrained forest accent.
-- Applied one dedicated font family across Bengali and Latin UI text, including Material typography and previously serif-styled headings.
+- Applied Intercom to Latin ASCII UI text across Material typography; Bengali and non-ASCII characters use Android's system font fallback for now.
 - Removed the decorative connected-contact rail from the inbox. Conversation history is now the primary content.
 - Removed the large dark promotional panel and the enclosing chat-list card; the inbox relies on hierarchy, whitespace and dividers.
 - Simplified the KEEL wordmark and made the preview notice quiet and explicit.
