@@ -4,11 +4,9 @@
 
 ## Typography
 
-The requested Intercom font ZIP was inspected before use. Its included license file says Demo / Trial, the font contains no Bengali glyphs, and an application embedding license is required. It is therefore not bundled in KEEL.
+The application uses the **Intercom** font family supplied by the client. The user confirms the font was purchased and that permission was granted for use in KEEL. Five upright OTF weights are included: Light 300, Regular 400, Medium 500, Semibold 600 and Bold 700. The original OTF files are preserved in the app bundle.
 
-The app uses **Hind Siliguri** by Indian Type Foundry, sourced from the official Google Fonts repository. The family supports both Bengali and Latin scripts and is released under the SIL Open Font License 1.1. Four weights are included: Regular 400, Medium 500, SemiBold 600 and Bold 700. The OFL text is packaged in the app assets and retained in source.
-
-The family is installed locally from bundled assets on app startup; the UI remains fully offline. If font installation fails, the app falls back to Android's default font family rather than failing to launch.
+Intercom has no Bengali glyph coverage. Latin UI content uses Intercom; Bengali characters use Android's system Bengali fallback until a dedicated Bengali family is selected. The OTF archive is bundled locally and extracted into app-private storage on first launch. Font loading requires no network access. If installation fails, the app falls back to Android's default font family instead of blocking launch.
 
 ## Visual changes
 
